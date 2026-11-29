@@ -36,11 +36,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Tipos e lint
-        run: npx tsc --noEmit && npm run lint
       - name: Base de dados de testes
         run: npx prisma migrate deploy && npm run db:seed:demo
+      # O build gera o next-env.d.ts (tipos das imagens importadas), necessário à verificação de tipos
       - run: npm run build
+      - name: Tipos e lint
+        run: npx tsc --noEmit && npm run lint
       - name: Arrancar a app
         run: |
           npm start -- -p 3000 > app.log 2>&1 &
