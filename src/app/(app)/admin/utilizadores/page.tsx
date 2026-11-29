@@ -14,14 +14,14 @@ export default async function UsersPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">Utilizadores</h1>
-          <p className="text-sm text-slate-500">Crie contas e associe utilizadores às equipas.</p>
+          <h1 className="text-xl font-semibold text-aia-dark">Utilizadores</h1>
+          <p className="text-sm text-neutral-500">Crie contas e associe utilizadores às equipas.</p>
         </div>
         <Link href="/admin/utilizadores/novo" className="btn btn-primary">+ Novo utilizador</Link>
       </div>
       <div className="card overflow-x-auto">
         <table className="min-w-full text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
+          <thead className="border-b border-neutral-200 bg-neutral-50 text-left text-neutral-600">
             <tr>
               <th className="px-4 py-2.5 font-medium">Nome</th>
               <th className="px-4 py-2.5 font-medium">Email</th>
@@ -31,11 +31,11 @@ export default async function UsersPage() {
               <th className="px-4 py-2.5 font-medium">Estado</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-neutral-100">
             {users.map((u) => (
-              <tr key={u.id} className={u.active ? "hover:bg-slate-50" : "bg-slate-50/60 text-slate-400"}>
+              <tr key={u.id} className={u.active ? "hover:bg-neutral-50" : "bg-neutral-50/60 text-neutral-400"}>
                 <td className="px-4 py-2.5">
-                  <Link href={`/admin/utilizadores/${u.id}`} className="font-medium text-indigo-700 hover:underline">{u.name}</Link>
+                  <Link href={`/admin/utilizadores/${u.id}`} className="font-semibold text-aia-dark underline-offset-2 hover:text-aia-red-strong hover:underline">{u.name}</Link>
                 </td>
                 <td className="px-4 py-2.5">{u.email}</td>
                 <td className="px-4 py-2.5">{ROLE_LABELS[u.role as Role] ?? u.role}</td>

@@ -77,29 +77,29 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">Calendário</h1>
-          <p className="text-sm text-slate-500">Datas dos contratos a que tem acesso.</p>
+          <h1 className="text-xl font-semibold text-aia-dark">Calendário</h1>
+          <p className="text-sm text-neutral-500">Datas dos contratos a que tem acesso.</p>
         </div>
-        <div className="inline-flex overflow-hidden rounded-md border border-slate-300 text-sm shadow-sm">
+        <div className="inline-flex overflow-hidden border border-neutral-300 text-sm">
           <Link href={href({ vista: "mes" })} aria-current={view === "mes" ? "page" : undefined}
-            className={`px-4 py-2 font-medium ${view === "mes" ? "bg-indigo-600 text-white" : "bg-white text-slate-700 hover:bg-slate-50"}`}>
+            className={`px-4 py-2 font-medium ${view === "mes" ? "bg-aia-dark text-white" : "bg-white text-neutral-700 hover:bg-neutral-50"}`}>
             Mês
           </Link>
           <Link href={href({ vista: "lista" })} aria-current={view === "lista" ? "page" : undefined}
-            className={`border-l border-slate-300 px-4 py-2 font-medium ${view === "lista" ? "bg-indigo-600 text-white" : "bg-white text-slate-700 hover:bg-slate-50"}`}>
+            className={`border-l border-neutral-300 px-4 py-2 font-medium ${view === "lista" ? "bg-aia-dark text-white" : "bg-white text-neutral-700 hover:bg-neutral-50"}`}>
             Lista
           </Link>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-slate-500">Mostrar:</span>
+        <span className="text-neutral-500">Mostrar:</span>
         {EVENT_CATEGORIES.map((c) => {
           const active = categories.includes(c);
           const toggled = active ? categories.filter((x) => x !== c) : [...categories, c];
           return (
             <Link key={c} href={href({ tipos: toggled.length ? toggled : categories })} aria-pressed={active}
-              className={`rounded-full border px-3 py-1 ${active ? "border-indigo-500 bg-indigo-50 text-indigo-800" : "border-slate-300 bg-white text-slate-500 line-through hover:bg-slate-50"}`}>
+              className={`border px-3 py-1 ${active ? "border-aia-dark bg-neutral-100 text-aia-dark" : "border-neutral-300 bg-white text-neutral-500 line-through hover:bg-neutral-50"}`}>
               {EVENT_CATEGORY_LABELS[c]}
             </Link>
           );
@@ -108,12 +108,12 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
 
       {view === "mes" ? (
         <div className="card overflow-hidden">
-          <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-3">
+          <div className="flex items-center justify-between gap-2 border-b border-neutral-200 px-4 py-3">
             <Link href={href({ mes: ym(prev.y, prev.m) })} className="btn btn-secondary px-3 py-1.5" aria-label="Mês anterior">←</Link>
             <div className="flex items-center gap-3">
-              <h2 className="text-base font-semibold text-slate-900">{monthName(y, m)}</h2>
+              <h2 className="text-base font-semibold text-aia-dark">{monthName(y, m)}</h2>
               {monthPrefix !== ym(ty, tm) && (
-                <Link href={href({ mes: ym(ty, tm) })} className="text-sm text-indigo-700 hover:underline">Hoje</Link>
+                <Link href={href({ mes: ym(ty, tm) })} className="text-sm text-aia-red-strong hover:underline">Hoje</Link>
               )}
             </div>
             <Link href={href({ mes: ym(next.y, next.m) })} className="btn btn-secondary px-3 py-1.5" aria-label="Mês seguinte">→</Link>
@@ -121,7 +121,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
 
           {/* Grelha (ecrãs médios e grandes) */}
           <div className="hidden md:block">
-            <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-xs font-medium text-slate-600">
+            <div className="grid grid-cols-7 border-b border-neutral-200 bg-neutral-50 text-center text-xs font-medium text-neutral-600">
               {WEEKDAYS.map((d) => <div key={d} className="py-2">{d}</div>)}
             </div>
             <div className="grid grid-cols-7">
@@ -131,9 +131,9 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
                 const isToday = iso === today;
                 return (
                   <div key={iso} data-day={iso}
-                    className={`min-h-28 border-slate-100 p-1.5 ${i % 7 !== 6 ? "border-r" : ""} ${i < gridDays.length - 7 ? "border-b" : ""} ${inMonth ? "bg-white" : "bg-slate-50/70"}`}>
+                    className={`min-h-28 border-neutral-100 p-1.5 ${i % 7 !== 6 ? "border-r" : ""} ${i < gridDays.length - 7 ? "border-b" : ""} ${inMonth ? "bg-white" : "bg-neutral-50/70"}`}>
                     <div className="mb-1 flex justify-end">
-                      <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs ${isToday ? "bg-indigo-600 font-semibold text-white" : inMonth ? "text-slate-700" : "text-slate-400"}`}>
+                      <span className={`flex h-6 w-6 items-center justify-center text-xs ${isToday ? "bg-aia-dark font-semibold text-white" : inMonth ? "text-neutral-700" : "text-neutral-400"}`}>
                         {Number(iso.slice(8, 10))}
                       </span>
                     </div>
@@ -141,7 +141,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
                       {dayEvents.slice(0, MAX_PER_DAY).map((e) => <EventPill key={e.key} event={e} />)}
                       {dayEvents.length > MAX_PER_DAY && (
                         <details className="text-xs">
-                          <summary className="cursor-pointer px-1 text-slate-500 hover:text-slate-800">
+                          <summary className="cursor-pointer px-1 text-neutral-500 hover:text-aia-dark">
                             +{dayEvents.length - MAX_PER_DAY} mais
                           </summary>
                           <div className="mt-1 space-y-1">
@@ -164,17 +164,17 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
         </div>
       ) : (
         <div className="card overflow-hidden">
-          <div className="border-b border-slate-200 px-4 py-3">
-            <h2 className="text-base font-semibold text-slate-900">Próximos 12 meses</h2>
+          <div className="border-b border-neutral-200 px-4 py-3">
+            <h2 className="text-base font-semibold text-aia-dark">Próximos 12 meses</h2>
           </div>
           <EventList events={events} today={today} groupByMonth empty="Sem datas nos próximos 12 meses." />
         </div>
       )}
 
-      <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-600">
+      <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-neutral-600">
         {LEGEND.map((l) => (
           <span key={l.tone} className="inline-flex items-center gap-1.5">
-            <span className={`h-2.5 w-2.5 rounded-full ${TONE_DOT[l.tone]}`} />
+            <span className={`h-2.5 w-2.5 ${TONE_DOT[l.tone]}`} />
             {l.label}
           </span>
         ))}
@@ -187,7 +187,7 @@ function EventPill({ event }: { event: CalendarEvent }) {
   const title = `${event.label} — ${event.entity}${event.detail ? ` (${event.detail})` : ""}`;
   return (
     <Link href={`/contratos/${event.contractId}`} title={title}
-      className={`block truncate rounded border px-1.5 py-0.5 text-xs leading-snug ${TONE_STYLES[event.tone]}`}>
+      className={`block truncate border px-1.5 py-0.5 text-xs leading-snug ${TONE_STYLES[event.tone]}`}>
       <span className="font-medium">{event.label}</span>
       <span className="opacity-80"> · {event.entity}</span>
     </Link>

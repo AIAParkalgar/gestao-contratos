@@ -25,7 +25,7 @@ export default async function EditContractPage({ params }: { params: Promise<{ i
 
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-semibold text-slate-900">Editar contrato</h1>
+      <h1 className="text-xl font-semibold text-aia-dark">Editar contrato</h1>
       <ContractForm contractId={contract.id} teams={teams} users={users}
         cancelHref={`/contratos/${contract.id}`} initial={contractToFormValues(contract)} />
     </div>

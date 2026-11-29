@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Gestão de Contratos",
-  description: "Plataforma de gestão de contratos",
+  description: "Plataforma de gestão de contratos do Autódromo Internacional do Algarve",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

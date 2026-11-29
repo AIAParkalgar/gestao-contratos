@@ -48,8 +48,8 @@ export default async function ContractsPage({ searchParams }: { searchParams: Se
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">Contratos</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-xl font-semibold text-aia-dark">Contratos</h1>
+          <p className="text-sm text-neutral-500">
             {user.role === "ADMIN"
               ? "Todos os contratos da plataforma."
               : "Contratos públicos, da sua equipa, criados por si ou de que é responsável."}
@@ -80,61 +80,61 @@ export default async function ContractsPage({ searchParams }: { searchParams: Se
           {STATES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
         </select>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:col-span-2 lg:col-span-4">
-          <label className="flex items-center gap-2 text-sm whitespace-nowrap text-slate-700">
-            <input type="checkbox" name="resp" value="1" defaultChecked={f.resp} className="accent-indigo-600" />
+          <label className="flex items-center gap-2 text-sm whitespace-nowrap text-neutral-700">
+            <input type="checkbox" name="resp" value="1" defaultChecked={f.resp} className="" />
             Sou responsável
           </label>
-          <label className="flex items-center gap-2 text-sm whitespace-nowrap text-slate-700">
-            <input type="checkbox" name="meus" value="1" defaultChecked={f.meus} className="accent-indigo-600" />
+          <label className="flex items-center gap-2 text-sm whitespace-nowrap text-neutral-700">
+            <input type="checkbox" name="meus" value="1" defaultChecked={f.meus} className="" />
             Criados por mim
           </label>
           <button type="submit" className="btn btn-secondary">Filtrar</button>
-          {filtered && <Link href="/contratos" className="text-sm text-slate-500 hover:underline">Limpar</Link>}
+          {filtered && <Link href="/contratos" className="text-sm text-neutral-500 hover:underline">Limpar</Link>}
         </div>
       </form>
 
       <div className="card overflow-hidden">
         {rows.length === 0 ? (
-          <p className="p-8 text-center text-sm text-slate-500">
+          <p className="p-8 text-center text-sm text-neutral-500">
             {filtered ? "Nenhum contrato corresponde aos filtros." : "Ainda não existem contratos."}
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
+              <thead className="border-b border-neutral-200 bg-neutral-50 text-left text-neutral-600">
                 <tr>
-                  <th className="px-4 py-2.5 font-medium">Entidade</th>
-                  <th className="px-4 py-2.5 font-medium">Tipo</th>
-                  <th className="px-4 py-2.5 font-medium">Período</th>
-                  <th className="px-4 py-2.5 font-medium">Estado</th>
-                  <th className="px-4 py-2.5 font-medium">Visibilidade</th>
-                  <th className="px-4 py-2.5 font-medium">Equipa</th>
-                  <th className="px-4 py-2.5 font-medium">Responsável</th>
+                  <th className="px-3 py-2.5 font-medium">Entidade</th>
+                  <th className="px-3 py-2.5 font-medium">Tipo</th>
+                  <th className="px-3 py-2.5 font-medium">Período</th>
+                  <th className="px-3 py-2.5 font-medium">Estado</th>
+                  <th className="px-3 py-2.5 font-medium">Visibilidade</th>
+                  <th className="px-3 py-2.5 font-medium">Equipa</th>
+                  <th className="px-3 py-2.5 font-medium">Responsável</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-neutral-100">
                 {rows.map(({ c, term }) => (
-                  <tr key={c.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-2.5">
-                      <Link href={`/contratos/${c.id}`} className="font-medium text-indigo-700 hover:underline">{c.entity}</Link>
+                  <tr key={c.id} className="hover:bg-neutral-50">
+                    <td className="px-3 py-2.5">
+                      <Link href={`/contratos/${c.id}`} className="font-semibold text-aia-dark underline-offset-2 hover:text-aia-red-strong hover:underline">{c.entity}</Link>
                       {c.scope && (
-                        <span className="block max-w-xs truncate text-xs text-slate-500" title={c.scope}>{c.scope}</span>
+                        <span className="block max-w-[15rem] truncate text-xs text-neutral-500" title={c.scope}>{c.scope}</span>
                       )}
                       {c._count.payments > 0 && (
-                        <span className="block text-xs text-slate-500">
+                        <span className="block text-xs text-neutral-500">
                           {c._count.payments} pagamento{c._count.payments === 1 ? "" : "s"}
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-2.5 text-slate-700">{c.type}</td>
-                    <td className="px-4 py-2.5 whitespace-nowrap text-slate-700">
+                    <td className="px-3 py-2.5 text-neutral-700">{c.type}</td>
+                    <td className="px-3 py-2.5 whitespace-nowrap text-neutral-700">
                       {formatDate(c.startDate)} – {formatDate(term.end)}
-                      {c.autoRenew && <span className="block text-xs text-slate-500">↻ renovação automática</span>}
+                      {c.autoRenew && <span className="block text-xs text-neutral-500">↻ renovação automática</span>}
                     </td>
-                    <td className="px-4 py-2.5"><StatusBadge status={contractStatus(c.startDate, term.end, c.autoRenew)} /></td>
-                    <td className="px-4 py-2.5"><VisibilityBadge value={c.visibility} /></td>
-                    <td className="px-4 py-2.5 text-slate-700">{c.team?.name ?? "—"}</td>
-                    <td className="px-4 py-2.5 text-slate-700">{c.responsible?.name ?? "—"}</td>
+                    <td className="px-3 py-2.5"><StatusBadge status={contractStatus(c.startDate, term.end, c.autoRenew)} /></td>
+                    <td className="px-3 py-2.5"><VisibilityBadge value={c.visibility} /></td>
+                    <td className="px-3 py-2.5 text-neutral-700">{c.team?.name ?? "—"}</td>
+                    <td className="px-3 py-2.5 text-neutral-700">{c.responsible?.name ?? "—"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -142,7 +142,7 @@ export default async function ContractsPage({ searchParams }: { searchParams: Se
           </div>
         )}
       </div>
-      <p className="text-xs text-slate-500">{rows.length} contrato{rows.length === 1 ? "" : "s"}</p>
+      <p className="text-xs text-neutral-500">{rows.length} contrato{rows.length === 1 ? "" : "s"}</p>
     </div>
   );
 }

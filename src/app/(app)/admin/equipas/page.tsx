@@ -20,17 +20,17 @@ export default async function TeamsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">Equipas</h1>
-          <p className="text-sm text-slate-500">Os membros de uma equipa veem os contratos restritos a essa equipa.</p>
+          <h1 className="text-xl font-semibold text-aia-dark">Equipas</h1>
+          <p className="text-sm text-neutral-500">Os membros de uma equipa veem os contratos restritos a essa equipa.</p>
         </div>
         <Link href="/admin/equipas/nova" className="btn btn-primary">+ Nova equipa</Link>
       </div>
       <div className="card overflow-x-auto">
         {teams.length === 0 ? (
-          <p className="p-8 text-center text-sm text-slate-500">Ainda não existem equipas.</p>
+          <p className="p-8 text-center text-sm text-neutral-500">Ainda não existem equipas.</p>
         ) : (
           <table className="min-w-full text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
+            <thead className="border-b border-neutral-200 bg-neutral-50 text-left text-neutral-600">
               <tr>
                 <th className="px-4 py-2.5 font-medium">Equipa</th>
                 <th className="px-4 py-2.5 font-medium">Membros ativos</th>
@@ -38,17 +38,17 @@ export default async function TeamsPage() {
                 <th className="px-4 py-2.5 text-right font-medium">Restritos</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-neutral-100">
               {teams.map((t) => (
-                <tr key={t.id} className="hover:bg-slate-50">
+                <tr key={t.id} className="hover:bg-neutral-50">
                   <td className="px-4 py-2.5">
-                    <Link href={`/admin/equipas/${t.id}`} className="font-medium text-indigo-700 hover:underline">{t.name}</Link>
+                    <Link href={`/admin/equipas/${t.id}`} className="font-semibold text-aia-dark underline-offset-2 hover:text-aia-red-strong hover:underline">{t.name}</Link>
                   </td>
-                  <td className="px-4 py-2.5 text-slate-700">
-                    {t.users.length === 0 ? <span className="text-slate-400">—</span> : (
+                  <td className="px-4 py-2.5 text-neutral-700">
+                    {t.users.length === 0 ? <span className="text-neutral-400">—</span> : (
                       <>
                         <span className="tabular-nums">{t.users.length}</span>
-                        <span className="text-slate-500"> · {t.users.slice(0, 4).map((u) => u.name).join(", ")}{t.users.length > 4 ? "…" : ""}</span>
+                        <span className="text-neutral-500"> · {t.users.slice(0, 4).map((u) => u.name).join(", ")}{t.users.length > 4 ? "…" : ""}</span>
                       </>
                     )}
                   </td>

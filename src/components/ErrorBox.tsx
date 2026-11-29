@@ -1,7 +1,7 @@
 export default function ErrorBox({ errors }: { errors: string[] }) {
   if (!errors.length) return null;
   return (
-    <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+    <div role="alert" className="border border-aia-red bg-red-50 p-3 text-sm text-aia-red-strong">
       {errors.length === 1 ? (
         <p>{errors[0]}</p>
       ) : (

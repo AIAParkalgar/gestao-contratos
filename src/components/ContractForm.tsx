@@ -99,11 +99,11 @@ function emptyDate(): DateFormValue {
   return { key: newKey(), kind: "RENOVACAO", label: "", date: "", note: "" };
 }
 
-const ERROR_INPUT = "border-red-500 focus:border-red-500 focus:ring-red-500/20";
+const ERROR_INPUT = "border-aia-red focus:border-aia-red focus:ring-aia-red/20";
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
-  return <p id={`${id}-erro`} className="mt-1 text-xs font-medium text-red-600" data-testid="field-error">{message}</p>;
+  return <p id={`${id}-erro`} className="mt-1 text-xs font-medium text-aia-red-strong" data-testid="field-error">{message}</p>;
 }
 
 export default function ContractForm({
@@ -269,7 +269,7 @@ export default function ContractForm({
               {...inputProps(`${base}.offsetDays`, `${item.key}-days`)} value={item.offsetDays}
               onChange={(e) => onChange({ offsetDays: e.target.value })} placeholder="Ex.: 30" />
             <FieldError id={`${item.key}-days`} message={fe(`${base}.offsetDays`)} />
-            {preview && !fe(`${base}.offsetDays`) && <p className="mt-1 text-xs text-slate-500">{preview}</p>}
+            {preview && !fe(`${base}.offsetDays`) && <p className="mt-1 text-xs text-neutral-500">{preview}</p>}
           </div>
         )}
       </>
@@ -281,11 +281,11 @@ export default function ContractForm({
       <div ref={topRef} className="scroll-mt-4">
         <ErrorBox errors={errors} />
       </div>
-      <p className="text-sm text-slate-500">Os campos assinalados com * são obrigatórios.</p>
+      <p className="text-sm text-neutral-500">Os campos assinalados com * são obrigatórios.</p>
 
       {/* ---------- Dados ---------- */}
       <section className="card p-5">
-        <h2 className="mb-4 text-base font-semibold text-slate-900">Dados do contrato</h2>
+        <h2 className="mb-4 text-base font-semibold text-aia-dark">Dados do contrato</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="type">Tipo *</label>
@@ -304,7 +304,7 @@ export default function ContractForm({
           </div>
           <div className="grid gap-4 sm:col-span-2 sm:grid-cols-4">
             <div>
-              <label className="label" htmlFor="entityNif">NIF <span className="font-normal text-slate-400">(opcional)</span></label>
+              <label className="label" htmlFor="entityNif">NIF <span className="font-normal text-neutral-400">(opcional)</span></label>
               <input id="entityNif" {...inputProps("entityNif", "entityNif")} value={values.entityNif} maxLength={30}
                 onChange={(e) => set("entityNif", e.target.value)} placeholder="Ex.: 500000000" />
               <FieldError id="entityNif" message={fe("entityNif")} />
@@ -331,7 +331,7 @@ export default function ContractForm({
           <div className="grid gap-4 sm:col-span-2 sm:grid-cols-3">
             <div>
               <label className="label" htmlFor="signedDate">
-                Data de assinatura <span className="font-normal text-slate-400">(opcional)</span>
+                Data de assinatura <span className="font-normal text-neutral-400">(opcional)</span>
               </label>
               <input id="signedDate" type="date" {...inputProps("signedDate", "signedDate")} value={values.signedDate}
                 onChange={(e) => set("signedDate", e.target.value)} />
@@ -350,9 +350,9 @@ export default function ContractForm({
               <FieldError id="endDate" message={fe("endDate")} />
             </div>
           </div>
-          <div className="rounded-md border border-slate-200 bg-slate-50/60 p-4 sm:col-span-2">
-            <label className="flex items-center gap-2 text-sm font-medium text-slate-800">
-              <input id="autoRenew" type="checkbox" checked={values.autoRenew} className="accent-indigo-600"
+          <div className="border border-neutral-200 bg-neutral-50/60 p-4 sm:col-span-2">
+            <label className="flex items-center gap-2 text-sm font-medium text-aia-dark">
+              <input id="autoRenew" type="checkbox" checked={values.autoRenew} className=""
                 onChange={(e) => { set("autoRenew", e.target.checked); clearErrors("renewalMonths"); }} />
               Renova automaticamente no fim do período
             </label>
@@ -367,26 +367,26 @@ export default function ContractForm({
               )}
               <div>
                 <label className="label" htmlFor="noticeDays">
-                  Aviso prévio para denunciar (dias) <span className="font-normal text-slate-400">(opcional)</span>
+                  Aviso prévio para denunciar (dias) <span className="font-normal text-neutral-400">(opcional)</span>
                 </label>
                 <input id="noticeDays" type="number" min={0} max={3650} step={1} {...inputProps("noticeDays", "noticeDays")}
                   value={values.noticeDays} onChange={(e) => set("noticeDays", e.target.value)} placeholder="Ex.: 60" />
                 <FieldError id="noticeDays" message={fe("noticeDays")} />
               </div>
-              <div className="flex items-end text-sm text-slate-600">
+              <div className="flex items-end text-sm text-neutral-600">
                 {noticePreview ? (
-                  <p>Data limite de denúncia: <strong className="text-slate-900">{noticePreview}</strong>
-                    {values.autoRenew && <span className="block text-xs text-slate-500">e o mesmo prazo antes de cada renovação</span>}
+                  <p>Data limite de denúncia: <strong className="text-aia-dark">{noticePreview}</strong>
+                    {values.autoRenew && <span className="block text-xs text-neutral-500">e o mesmo prazo antes de cada renovação</span>}
                   </p>
                 ) : (
-                  <p className="text-xs text-slate-500">Indique o aviso prévio para calcular a data limite de denúncia.</p>
+                  <p className="text-xs text-neutral-500">Indique o aviso prévio para calcular a data limite de denúncia.</p>
                 )}
               </div>
             </div>
           </div>
           <div className="sm:col-span-2">
             <label className="label" htmlFor="scope">
-              Âmbito (scope) <span className="font-normal text-slate-400">(opcional)</span>
+              Âmbito (scope) <span className="font-normal text-neutral-400">(opcional)</span>
             </label>
             <textarea id="scope" rows={3} {...inputProps("scope", "scope")} value={values.scope}
               onChange={(e) => set("scope", e.target.value)}
@@ -400,8 +400,8 @@ export default function ContractForm({
       <section className={`card p-5 ${fe("obligations") ? "border-red-300" : ""}`}>
         <div className="mb-4 flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">Obrigações *</h2>
-            <p className="text-sm text-slate-500">O que cada parte tem de fazer e até quando.</p>
+            <h2 className="text-base font-semibold text-aia-dark">Obrigações *</h2>
+            <p className="text-sm text-neutral-500">O que cada parte tem de fazer e até quando.</p>
           </div>
           <button type="button" className="btn btn-secondary"
             onClick={() => { set("obligations", [...values.obligations, emptyObligation()]); }}>
@@ -409,16 +409,16 @@ export default function ContractForm({
           </button>
         </div>
         {values.obligations.length === 0 ? (
-          <div className={`rounded-md border border-dashed p-6 text-center text-sm ${fe("obligations") ? "border-red-400 text-red-600" : "border-slate-300 text-slate-500"}`}>
+          <div className={`border border-dashed p-6 text-center text-sm ${fe("obligations") ? "border-red-400 text-aia-red-strong" : "border-neutral-300 text-neutral-500"}`}>
             {fe("obligations") ?? "Ainda sem obrigações. Adicione pelo menos uma."}
           </div>
         ) : (
           <ol className="space-y-3">
             {values.obligations.map((o, i) => (
-              <li key={o.key} className="rounded-md border border-slate-200 bg-slate-50/60 p-4" data-testid="obligation-row">
+              <li key={o.key} className="border border-neutral-200 bg-neutral-50/60 p-4" data-testid="obligation-row">
                 <div className="mb-3 flex items-center justify-between">
-                  <span className="text-sm font-medium text-slate-700">Obrigação {i + 1}</span>
-                  <button type="button" className="text-sm text-red-600 hover:underline" onClick={() => removeFrom("obligations", o.key)}>
+                  <span className="text-sm font-medium text-neutral-700">Obrigação {i + 1}</span>
+                  <button type="button" className="text-sm text-aia-red-strong hover:underline" onClick={() => removeFrom("obligations", o.key)}>
                     Remover
                   </button>
                 </div>
@@ -448,7 +448,7 @@ export default function ContractForm({
         )}
         <div className="mt-4">
           <label className="label" htmlFor="notes">
-            Notas / outras condições <span className="font-normal text-slate-400">(opcional)</span>
+            Notas / outras condições <span className="font-normal text-neutral-400">(opcional)</span>
           </label>
           <textarea id="notes" rows={4} {...inputProps("notes", "notes")} value={values.notes}
             onChange={(e) => set("notes", e.target.value)} placeholder="Condições gerais, penalizações, observações…" />
@@ -459,7 +459,7 @@ export default function ContractForm({
       {/* ---------- Pagamentos ---------- */}
       <section className="card p-5">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-base font-semibold text-slate-900">Calendário de pagamentos</h2>
+          <h2 className="text-base font-semibold text-aia-dark">Calendário de pagamentos</h2>
           <button type="button" className="btn btn-secondary"
             onClick={() => set("payments", [...values.payments, emptyPayment()])}>
             + Adicionar pagamento
@@ -467,7 +467,7 @@ export default function ContractForm({
         </div>
 
         {values.payments.length === 0 ? (
-          <p className="rounded-md border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
+          <p className="border border-dashed border-neutral-300 p-6 text-center text-sm text-neutral-500">
             Sem pagamentos definidos.
           </p>
         ) : (
@@ -476,15 +476,15 @@ export default function ContractForm({
               const parkalgarPays = p.direction === "PARKALGAR_PARA_ENTIDADE";
               const base = `payments.${i}`;
               return (
-                <li key={p.key} className="rounded-md border border-slate-200 bg-slate-50/60 p-4" data-testid="payment-row">
+                <li key={p.key} className="border border-neutral-200 bg-neutral-50/60 p-4" data-testid="payment-row">
                   <div className="mb-3 flex items-center justify-between">
-                    <span className="text-sm font-medium text-slate-700">
+                    <span className="text-sm font-medium text-neutral-700">
                       Pagamento {i + 1}
-                      <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${parkalgarPays ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"}`}>
+                      <span className={`ml-2 px-2 py-0.5 text-xs font-medium ${parkalgarPays ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"}`}>
                         {parkalgarPays ? "A pagar" : "A receber"}
                       </span>
                     </span>
-                    <button type="button" className="text-sm text-red-600 hover:underline" onClick={() => removeFrom("payments", p.key)}>
+                    <button type="button" className="text-sm text-aia-red-strong hover:underline" onClick={() => removeFrom("payments", p.key)}>
                       Remover
                     </button>
                   </div>
@@ -508,11 +508,11 @@ export default function ContractForm({
                     {DueFields({ list: "payments", index: i, item: p, onChange: (patch) => setPayment(p.key, patch) })}
                     <div>
                       <span className="label">Montante em</span>
-                      <div className="grid grid-cols-2 overflow-hidden rounded-md border border-slate-300 text-sm">
+                      <div className="grid grid-cols-2 overflow-hidden border border-neutral-300 text-sm">
                         {(["VALOR", "PERCENTAGEM"] as const).map((m) => (
                           <button key={m} type="button" aria-pressed={p.mode === m}
                             onClick={() => { setPayment(p.key, { mode: m }); clearErrors(`${base}.amount`, `${base}.percentage`, `${base}.percentageBase`); }}
-                            className={`px-2 py-2 font-medium ${p.mode === m ? "bg-indigo-600 text-white" : "bg-white text-slate-600 hover:bg-slate-50"}`}>
+                            className={`px-2 py-2 font-medium ${p.mode === m ? "bg-aia-dark text-white" : "bg-white text-neutral-600 hover:bg-neutral-50"}`}>
                             {m === "VALOR" ? "Valor (€)" : "Percentagem"}
                           </button>
                         ))}
@@ -556,8 +556,8 @@ export default function ContractForm({
       <section className="card p-5">
         <div className="mb-4 flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">Outras datas relevantes</h2>
-            <p className="text-sm text-slate-500">Renovações, rescisões antecipadas, prazos de aviso prévio, etc.</p>
+            <h2 className="text-base font-semibold text-aia-dark">Outras datas relevantes</h2>
+            <p className="text-sm text-neutral-500">Renovações, rescisões antecipadas, prazos de aviso prévio, etc.</p>
           </div>
           <button type="button" className="btn btn-secondary"
             onClick={() => set("dates", [...values.dates, emptyDate()])}>
@@ -566,16 +566,16 @@ export default function ContractForm({
         </div>
 
         {values.dates.length === 0 ? (
-          <p className="rounded-md border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
+          <p className="border border-dashed border-neutral-300 p-6 text-center text-sm text-neutral-500">
             Sem outras datas registadas.
           </p>
         ) : (
           <ol className="space-y-3">
             {values.dates.map((d, i) => (
-              <li key={d.key} className="rounded-md border border-slate-200 bg-slate-50/60 p-4" data-testid="date-row">
+              <li key={d.key} className="border border-neutral-200 bg-neutral-50/60 p-4" data-testid="date-row">
                 <div className="mb-3 flex items-center justify-between">
-                  <span className="text-sm font-medium text-slate-700">Data {i + 1}</span>
-                  <button type="button" className="text-sm text-red-600 hover:underline" onClick={() => removeFrom("dates", d.key)}>
+                  <span className="text-sm font-medium text-neutral-700">Data {i + 1}</span>
+                  <button type="button" className="text-sm text-aia-red-strong hover:underline" onClick={() => removeFrom("dates", d.key)}>
                     Remover
                   </button>
                 </div>
@@ -603,7 +603,7 @@ export default function ContractForm({
                   </div>
                   <div className={d.kind === "OUTRA" ? "sm:col-span-2 lg:col-span-1" : "sm:col-span-2"}>
                     <label className="label" htmlFor={`${d.key}-note`}>
-                      Nota <span className="font-normal text-slate-400">(opcional)</span>
+                      Nota <span className="font-normal text-neutral-400">(opcional)</span>
                     </label>
                     <input id={`${d.key}-note`} className="input" value={d.note}
                       onChange={(e) => setDate(d.key, { note: e.target.value })}
@@ -620,8 +620,8 @@ export default function ContractForm({
       <section className="card p-5">
         <div className="mb-4 flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">Documentos</h2>
-            <p className="text-sm text-slate-500">Links para o contrato, aditamentos, adendas… (no SharePoint: Partilhar → Copiar ligação).</p>
+            <h2 className="text-base font-semibold text-aia-dark">Documentos</h2>
+            <p className="text-sm text-neutral-500">Links para o contrato, aditamentos, adendas… (no SharePoint: Partilhar → Copiar ligação).</p>
           </div>
           <button type="button" className="btn btn-secondary"
             onClick={() => set("documents", [...values.documents, { key: newKey(), name: values.documents.length ? "" : "Contrato", url: "" }])}>
@@ -629,13 +629,13 @@ export default function ContractForm({
           </button>
         </div>
         {values.documents.length === 0 ? (
-          <p className="rounded-md border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
+          <p className="border border-dashed border-neutral-300 p-6 text-center text-sm text-neutral-500">
             Sem documentos associados.
           </p>
         ) : (
           <ol className="space-y-3">
             {values.documents.map((d, i) => (
-              <li key={d.key} className="grid gap-3 rounded-md border border-slate-200 bg-slate-50/60 p-4 sm:grid-cols-[1fr_2fr_auto] sm:items-start" data-testid="document-row">
+              <li key={d.key} className="grid gap-3 border border-neutral-200 bg-neutral-50/60 p-4 sm:grid-cols-[1fr_2fr_auto] sm:items-start" data-testid="document-row">
                 <div>
                   <label className="label" htmlFor={`${d.key}-name`}>Nome *</label>
                   <input id={`${d.key}-name`} maxLength={120} {...inputProps(`documents.${i}.name`, `${d.key}-name`)} value={d.name}
@@ -648,7 +648,7 @@ export default function ContractForm({
                     onChange={(e) => setDocument(d.key, { url: e.target.value })} placeholder="https://….sharepoint.com/…" />
                   <FieldError id={`${d.key}-url`} message={fe(`documents.${i}.url`)} />
                 </div>
-                <button type="button" className="text-sm text-red-600 hover:underline sm:mt-8"
+                <button type="button" className="text-sm text-aia-red-strong hover:underline sm:mt-8"
                   aria-label={`Remover documento ${i + 1}`} onClick={() => removeFrom("documents", d.key)}>
                   Remover
                 </button>
@@ -660,18 +660,18 @@ export default function ContractForm({
 
       {/* ---------- Acesso ---------- */}
       <section className="card p-5">
-        <h2 className="mb-4 text-base font-semibold text-slate-900">Acesso e responsável</h2>
+        <h2 className="mb-4 text-base font-semibold text-aia-dark">Acesso e responsável</h2>
         <fieldset>
           <legend className="label">Visibilidade *</legend>
           <div className="grid gap-3 sm:grid-cols-3">
             {VISIBILITIES.map((v) => (
               <label key={v}
-                className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 text-sm ${values.visibility === v ? "border-indigo-500 bg-indigo-50/50 ring-1 ring-indigo-500" : "border-slate-300 hover:bg-slate-50"}`}>
+                className={`flex cursor-pointer items-start gap-3 border p-3 text-sm ${values.visibility === v ? "border-aia-dark bg-neutral-50 ring-1 ring-aia-dark" : "border-neutral-300 hover:bg-neutral-50"}`}>
                 <input type="radio" name="visibility" value={v} checked={values.visibility === v}
-                  onChange={() => { set("visibility", v); clearErrors("teamId"); }} className="mt-1 accent-indigo-600" />
+                  onChange={() => { set("visibility", v); clearErrors("teamId"); }} className="mt-1" />
                 <span>
-                  <span className="block font-medium text-slate-900">{VISIBILITY_LABELS[v]}</span>
-                  <span className="block text-slate-500">{VISIBILITY_HELP[v]}</span>
+                  <span className="block font-medium text-aia-dark">{VISIBILITY_LABELS[v]}</span>
+                  <span className="block text-neutral-500">{VISIBILITY_HELP[v]}</span>
                 </span>
               </label>
             ))}
@@ -679,7 +679,7 @@ export default function ContractForm({
         </fieldset>
         <div className="mt-4 max-w-sm">
           <label className="label" htmlFor="teamId">
-            Equipa {values.visibility === "RESTRITO" ? "*" : <span className="font-normal text-slate-400">(opcional)</span>}
+            Equipa {values.visibility === "RESTRITO" ? "*" : <span className="font-normal text-neutral-400">(opcional)</span>}
           </label>
           <select id="teamId" {...inputProps("teamId", "teamId")} value={values.teamId} onChange={(e) => set("teamId", e.target.value)}>
             <option value="">— Sem equipa —</option>
@@ -692,7 +692,7 @@ export default function ContractForm({
         </div>
         <div className="mt-4 max-w-sm">
           <label className="label" htmlFor="responsibleId">
-            Responsável interno <span className="font-normal text-slate-400">(opcional)</span>
+            Responsável interno <span className="font-normal text-neutral-400">(opcional)</span>
           </label>
           <select id="responsibleId" {...inputProps("responsibleId", "responsibleId")} value={values.responsibleId}
             onChange={(e) => set("responsibleId", e.target.value)}>
@@ -700,7 +700,7 @@ export default function ContractForm({
             {users.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
           </select>
           <FieldError id="responsibleId" message={fe("responsibleId")} />
-          <p className="mt-1 text-xs text-slate-500">Quem gere o contrato na {OUR_COMPANY}. Pode ver e editar o contrato.</p>
+          <p className="mt-1 text-xs text-neutral-500">Quem gere o contrato na {OUR_COMPANY}. Pode ver e editar o contrato.</p>
         </div>
       </section>
 

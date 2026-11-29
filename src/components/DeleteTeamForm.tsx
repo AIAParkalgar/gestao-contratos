@@ -42,10 +42,10 @@ export default function DeleteTeamForm({
   }
 
   return (
-    <section className="card max-w-2xl space-y-4 border-red-200 p-5">
+    <section className="card max-w-2xl space-y-4 border-aia-red p-5">
       <div>
-        <h2 className="text-base font-semibold text-red-700">Apagar equipa</h2>
-        <p className="mt-1 text-sm text-slate-600">
+        <h2 className="text-base font-semibold text-aia-red-strong">Apagar equipa</h2>
+        <p className="mt-1 text-sm text-neutral-600">
           {memberCount > 0
             ? `${memberCount} membro${memberCount === 1 ? "" : "s"} deixa${memberCount === 1 ? "" : "m"} de pertencer a esta equipa (as contas não são apagadas). `
             : "A equipa não tem membros. "}

@@ -17,8 +17,8 @@ export default async function EditUserPage({ params }: { params: Promise<{ id: s
   return (
     <div className="space-y-5">
       <div>
-        <Link href="/admin/utilizadores" className="text-sm text-slate-500 hover:text-slate-800">← Utilizadores</Link>
-        <h1 className="mt-2 text-xl font-semibold text-slate-900">Editar utilizador</h1>
+        <Link href="/admin/utilizadores" className="text-sm text-neutral-500 hover:text-aia-dark">← Utilizadores</Link>
+        <h1 className="mt-2 text-xl font-semibold text-aia-dark">Editar utilizador</h1>
       </div>
       <UserForm userId={user.id} teams={teams} isSelf={user.id === admin.id}
         initial={{

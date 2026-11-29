@@ -9,8 +9,8 @@ export default async function NewUserPage() {
   return (
     <div className="space-y-5">
       <div>
-        <Link href="/admin/utilizadores" className="text-sm text-slate-500 hover:text-slate-800">← Utilizadores</Link>
-        <h1 className="mt-2 text-xl font-semibold text-slate-900">Novo utilizador</h1>
+        <Link href="/admin/utilizadores" className="text-sm text-neutral-500 hover:text-aia-dark">← Utilizadores</Link>
+        <h1 className="mt-2 text-xl font-semibold text-aia-dark">Novo utilizador</h1>
       </div>
       <UserForm userId={null} teams={teams} isSelf={false}
         initial={{ name: "", email: "", role: "USER", active: true, teamIds: [] }} />

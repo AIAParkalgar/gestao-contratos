@@ -1,31 +1,89 @@
 @import "tailwindcss";
 
-body {
-  background: #f8fafc;
-  color: #0f172a;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+/* ============================================================
+   Marca AIA (Autódromo Internacional do Algarve)
+   Fonte: "AIA - Design System" — paleta, tipografia e regras:
+   vermelho só como acento, plano (sem sombras), cantos retos,
+   títulos e botões em maiúsculas a negrito.
+   ============================================================ */
+@theme {
+  /* Paleta AIA */
+  --color-aia-red: #f60000; /* acento: linhas, indicador ativo, marcas — nunca fundo dominante */
+  --color-aia-dark: #2b2b2b; /* texto principal, botões principais */
+  --color-aia-medium: #888888; /* contornos de campos, informação secundária grande */
+  --color-aia-light: #d9d9d9; /* divisórias, contornos de blocos */
+  /* Variante de acessibilidade do vermelho para TEXTO pequeno e botões de apagar
+     (#F60000 sobre branco tem contraste 4,0:1; este tem 5,9:1). */
+  --color-aia-red-strong: #c70000;
+
+  /* Tipografia AIA: uma família, dois papéis */
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: #ffffff;
+    color: var(--color-aia-dark);
+    font-family: var(--font-sans);
+  }
+  /* Títulos: negrito, maiúsculas, ligeiro espaçamento (regra AIA) */
+  h1,
+  h2 {
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  h1 {
+    line-height: 1.1;
+  }
+  h3 {
+    font-weight: 700;
+  }
+  /* Cabeçalhos de tabela como etiquetas */
+  thead th {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  ::selection {
+    background: var(--color-aia-red);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-aia-dark);
+    outline-offset: 2px;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-aia-red);
+  }
 }
 
 @layer components {
   .input {
-    @apply block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none disabled:bg-slate-100 disabled:text-slate-500;
+    @apply block w-full border border-aia-medium bg-white px-3 py-2 text-sm text-aia-dark placeholder:text-neutral-400 focus:border-aia-dark focus:ring-2 focus:ring-aia-dark/15 focus:outline-none disabled:bg-neutral-100 disabled:text-neutral-500;
   }
   .label {
-    @apply mb-1 block text-sm font-medium text-slate-700;
+    @apply mb-1 block text-sm font-medium text-aia-dark;
   }
+  /* Botões: estilo CTA AIA — curto, maiúsculas, negrito, cantos retos, sem sombra */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 border-[1.5px] px-4 py-2 text-xs font-bold tracking-[0.06em] uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply bg-indigo-600 text-white hover:bg-indigo-700;
+    @apply border-aia-dark bg-aia-dark text-white hover:border-black hover:bg-black;
   }
   .btn-secondary {
-    @apply border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
+    @apply border-aia-dark bg-white text-aia-dark hover:bg-aia-dark hover:text-white;
   }
   .btn-danger {
-    @apply bg-red-600 text-white hover:bg-red-700;
+    @apply border-aia-red-strong bg-aia-red-strong text-white hover:border-[#a30000] hover:bg-[#a30000];
   }
   .card {
-    @apply rounded-lg border border-slate-200 bg-white shadow-sm;
+    @apply border border-aia-light bg-white;
   }
 }

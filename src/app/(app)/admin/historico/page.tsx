@@ -12,8 +12,8 @@ export default async function HistoryPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Histórico</h1>
-        <p className="text-sm text-slate-500">Últimas 200 alterações a contratos, incluindo contratos apagados.</p>
+        <h1 className="text-xl font-semibold text-aia-dark">Histórico</h1>
+        <p className="text-sm text-neutral-500">Últimas 200 alterações a contratos, incluindo contratos apagados.</p>
       </div>
       <section className="card overflow-hidden">
         <AuditList entries={entries} showContract existingIds={new Set(existing.map((c) => c.id))} />

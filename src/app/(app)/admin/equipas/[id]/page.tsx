@@ -25,10 +25,10 @@ export default async function EditTeamPage({ params }: { params: Promise<{ id: s
   return (
     <div className="space-y-5">
       <div>
-        <Link href="/admin/equipas" className="text-sm text-slate-500 hover:text-slate-800">← Equipas</Link>
-        <h1 className="mt-2 text-xl font-semibold text-slate-900">Editar equipa</h1>
+        <Link href="/admin/equipas" className="text-sm text-neutral-500 hover:text-aia-dark">← Equipas</Link>
+        <h1 className="mt-2 text-xl font-semibold text-aia-dark">Editar equipa</h1>
         {team._count.contracts > 0 && (
-          <Link href={`/contratos?equipa=${team.id}`} className="text-sm text-indigo-700 hover:underline">
+          <Link href={`/contratos?equipa=${team.id}`} className="text-sm text-aia-red-strong hover:underline">
             {team._count.contracts === 1 ? "Ver o contrato desta equipa" : `Ver os ${team._count.contracts} contratos desta equipa`} →
           </Link>
         )}

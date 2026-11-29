@@ -42,6 +42,21 @@ O responsável interno de um contrato vê-o sempre, mesmo que não pertença à 
 Os administradores veem e podem editar todos os contratos. As regras são aplicadas no servidor
 (`src/lib/access.ts`): um utilizador sem acesso recebe "não encontrado", mesmo que abra o URL diretamente.
 
+## Marca (AIA)
+
+A interface segue o design system **"AIA - Design System"** (Autódromo Internacional do Algarve):
+
+- **Logótipo:** `public/brand/logo-aia-on-light.png` (fundo claro) e `logo-aia-on-dark.png` (fundo escuro), copiados sem alterações. O ícone do separador (`src/app/icon.png`) é o símbolo "A" recortado do logótipo.
+- **Cores** (tokens em `src/app/globals.css`, prefixo `aia-`):
+  - vermelho `#F60000`: só acento (linha do cabeçalho, separador ativo, números de destaque, caixas de seleção);
+  - escuro `#2B2B2B`: texto e botões principais;
+  - `#888888`: contornos dos campos;
+  - `#D9D9D9`: divisórias e contornos.
+- **Ajuste de acessibilidade:** em texto pequeno e no botão "Apagar" usa-se `#C70000` em vez de `#F60000`, que sobre branco não atinge o contraste mínimo de 4,5:1.
+- **Tipografia:** Helvetica Neue / Helvetica / Arial; títulos, botões, menu e etiquetas em maiúsculas a negrito.
+- **Estilo:** plano, sem sombras, cantos retos.
+- **Cores funcionais:** verde, laranja, azul e rosa aparecem só em pequenas etiquetas de estado e no calendário, para leitura rápida.
+
 ## Tecnologia
 
 - Next.js 15 (App Router, Server Actions) + React 19 + TypeScript

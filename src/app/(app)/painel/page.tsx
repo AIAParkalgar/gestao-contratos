@@ -55,8 +55,8 @@ export default async function DashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">Olá, {firstName}</h1>
-          <p className="text-sm text-slate-500 first-letter:uppercase">{longDate}</p>
+          <h1 className="text-xl font-semibold text-aia-dark">Olá, {firstName}</h1>
+          <p className="text-sm text-neutral-500 first-letter:uppercase">{longDate}</p>
         </div>
         <Link href="/contratos/novo" className="btn btn-primary">+ Novo contrato</Link>
       </div>
@@ -66,37 +66,37 @@ export default async function DashboardPage() {
         <Stat label="Terminam ou renovam em 60 dias" value={String(endingSoon.length)} tone={endingSoon.length ? "warn" : undefined} />
         <Stat label="Limites de denúncia em 60 dias" value={String(deadlinesSoon.length)} tone={deadlinesSoon.length ? "warn" : undefined} />
         <div className="card p-4">
-          <p className="text-sm text-slate-500">Pagamentos nos próximos 30 dias</p>
+          <p className="text-sm text-neutral-500">Pagamentos nos próximos 30 dias</p>
           <p className="mt-1 text-lg font-semibold text-emerald-700 tabular-nums">+{formatEUR(toReceive)}</p>
           <p className="text-lg font-semibold text-rose-700 tabular-nums">−{formatEUR(toPay)}</p>
-          <p className="text-xs text-slate-400">valores fixos; não inclui percentagens</p>
+          <p className="text-xs text-neutral-400">valores fixos; não inclui percentagens</p>
         </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="card overflow-hidden">
-          <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-            <h2 className="text-base font-semibold text-slate-900">Próximos 30 dias</h2>
-            <Link href="/calendario" className="text-sm text-indigo-700 hover:underline">Calendário →</Link>
+          <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-3">
+            <h2 className="text-base font-semibold text-aia-dark">Próximos 30 dias</h2>
+            <Link href="/calendario" className="text-sm text-aia-red-strong hover:underline">Calendário →</Link>
           </div>
           <EventList events={upcoming} today={today} groupByMonth={false} empty="Nada agendado para os próximos 30 dias." />
         </section>
 
         <div className="space-y-6">
           <section className="card overflow-hidden">
-            <h2 className="border-b border-slate-200 px-4 py-3 text-base font-semibold text-slate-900">
+            <h2 className="border-b border-neutral-200 px-4 py-3 text-base font-semibold text-aia-dark">
               Terminam ou renovam nos próximos 60 dias
             </h2>
             {endingSoon.length === 0 ? (
-              <p className="p-6 text-center text-sm text-slate-500">Nenhum contrato.</p>
+              <p className="p-6 text-center text-sm text-neutral-500">Nenhum contrato.</p>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-neutral-100">
                 {endingSoon.map((c) => (
                   <li key={c.id}>
-                    <Link href={`/contratos/${c.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-slate-50">
+                    <Link href={`/contratos/${c.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-neutral-50">
                       <span className="min-w-0">
-                        <span className="font-medium text-slate-900">{c.entity}</span>
-                        <span className="block text-xs text-slate-500">
+                        <span className="font-medium text-aia-dark">{c.entity}</span>
+                        <span className="block text-xs text-neutral-500">
                           {c.autoRenew ? "Renova" : "Termina"} a {formatDate(c.termEnd)}
                           {c.deadline && c.deadline >= todayDate && ` · denunciar até ${formatDate(c.deadline)}`}
                         </span>
@@ -110,20 +110,20 @@ export default async function DashboardPage() {
           </section>
 
           <section className="card overflow-hidden">
-            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-              <h2 className="text-base font-semibold text-slate-900">Sou responsável</h2>
-              {mine.length > 0 && <Link href="/contratos?resp=1" className="text-sm text-indigo-700 hover:underline">Ver todos →</Link>}
+            <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-3">
+              <h2 className="text-base font-semibold text-aia-dark">Sou responsável</h2>
+              {mine.length > 0 && <Link href="/contratos?resp=1" className="text-sm text-aia-red-strong hover:underline">Ver todos →</Link>}
             </div>
             {mine.length === 0 ? (
-              <p className="p-6 text-center text-sm text-slate-500">Não é responsável por nenhum contrato em curso.</p>
+              <p className="p-6 text-center text-sm text-neutral-500">Não é responsável por nenhum contrato em curso.</p>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-neutral-100">
                 {mine.slice(0, 8).map((c) => (
                   <li key={c.id}>
-                    <Link href={`/contratos/${c.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-slate-50">
+                    <Link href={`/contratos/${c.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-neutral-50">
                       <span className="min-w-0">
-                        <span className="font-medium text-slate-900">{c.entity}</span>
-                        <span className="block text-xs text-slate-500">{c.type}</span>
+                        <span className="font-medium text-aia-dark">{c.entity}</span>
+                        <span className="block text-xs text-neutral-500">{c.type}</span>
                       </span>
                       <StatusBadge status={contractStatus(c.startDate, c.termEnd, c.autoRenew)} />
                     </Link>
@@ -141,12 +141,12 @@ export default async function DashboardPage() {
 function Stat({ label, value, href, tone }: { label: string; value: string; href?: string; tone?: "warn" }) {
   const body = (
     <>
-      <p className="text-sm text-slate-500">{label}</p>
-      <p className={`mt-1 text-3xl font-semibold tabular-nums ${tone === "warn" ? "text-orange-600" : "text-slate-900"}`}>{value}</p>
+      <p className="text-sm text-neutral-500">{label}</p>
+      <p className={`mt-1 text-3xl font-semibold tabular-nums ${tone === "warn" ? "text-aia-red" : "text-aia-dark"}`}>{value}</p>
     </>
   );
   return href ? (
-    <Link href={href} className="card block p-4 hover:border-indigo-300">{body}</Link>
+    <Link href={href} className="card block p-4 hover:border-aia-dark">{body}</Link>
   ) : (
     <div className="card p-4">{body}</div>
   );

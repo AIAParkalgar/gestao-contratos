@@ -73,7 +73,7 @@ export default function UserForm({
             onChange={(e) => setValues({ ...values, role: e.target.value as Role })}>
             {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
           </select>
-          {isSelf && <p className="mt-1 text-xs text-slate-500">Não pode alterar o seu próprio perfil.</p>}
+          {isSelf && <p className="mt-1 text-xs text-neutral-500">Não pode alterar o seu próprio perfil.</p>}
         </div>
       </div>
 
@@ -84,25 +84,25 @@ export default function UserForm({
             const checked = values.teamIds.includes(t.id);
             return (
               <label key={t.id}
-                className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm ${checked ? "border-indigo-500 bg-indigo-50 text-indigo-800" : "border-slate-300 text-slate-700 hover:bg-slate-50"}`}>
-                <input type="checkbox" checked={checked} onChange={() => toggleTeam(t.id)} className="accent-indigo-600" />
+                className={`flex cursor-pointer items-center gap-2 border px-3 py-2 text-sm ${checked ? "border-aia-dark bg-neutral-100 text-aia-dark" : "border-neutral-300 text-neutral-700 hover:bg-neutral-50"}`}>
+                <input type="checkbox" checked={checked} onChange={() => toggleTeam(t.id)} className="" />
                 {t.name}
               </label>
             );
           })}
         </div>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-neutral-500">
           Um utilizador vê os contratos restritos das equipas a que pertence.{" "}
-          <Link href="/admin/equipas" className="text-indigo-700 hover:underline">Gerir equipas</Link>
+          <Link href="/admin/equipas" className="text-aia-red-strong hover:underline">Gerir equipas</Link>
         </p>
       </fieldset>
 
       {userId && (
-        <label className="flex items-center gap-2 text-sm text-slate-700">
+        <label className="flex items-center gap-2 text-sm text-neutral-700">
           <input type="checkbox" checked={values.active} disabled={isSelf}
-            onChange={(e) => setValues({ ...values, active: e.target.checked })} className="accent-indigo-600" />
+            onChange={(e) => setValues({ ...values, active: e.target.checked })} className="" />
           Conta ativa
-          <span className="text-slate-500">— contas inativas não conseguem entrar</span>
+          <span className="text-neutral-500">— contas inativas não conseguem entrar</span>
         </label>
       )}
 
