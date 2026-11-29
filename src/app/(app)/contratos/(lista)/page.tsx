@@ -166,7 +166,7 @@ export default async function ContractsPage({ searchParams }: { searchParams: Se
                 {rows.map(({ c, term, status }) => (
                   <tr key={c.id} className="hover:bg-neutral-50">
                     <td className="px-3 py-2.5">
-                      <Link href={`/contratos/${c.id}`} className="font-semibold text-aia-dark underline-offset-2 hover:text-aia-red-strong hover:underline">{c.entity}</Link>
+                      <Link prefetch={false} href={`/contratos/${c.id}`} className="font-semibold text-aia-dark underline-offset-2 hover:text-aia-red-strong hover:underline">{c.entity}</Link>
                       {c.scope && (
                         <span className="block max-w-[15rem] truncate text-xs text-neutral-500" title={c.scope}>{c.scope}</span>
                       )}

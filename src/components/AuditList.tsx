@@ -47,7 +47,7 @@ export default function AuditList({
               </span>
               {showContract && (
                 exists && e.action !== "APAGADO"
-                  ? <Link href={`/contratos/${e.contractId}`} className="font-semibold text-aia-dark underline-offset-2 hover:text-aia-red-strong hover:underline">{e.entity}</Link>
+                  ? <Link prefetch={false} href={`/contratos/${e.contractId}`} className="font-semibold text-aia-dark underline-offset-2 hover:text-aia-red-strong hover:underline">{e.entity}</Link>
                   : <span className="font-medium text-neutral-700">{e.entity}</span>
               )}
               <span className="text-neutral-600">por <strong className="font-medium text-aia-dark">{e.userName}</strong></span>

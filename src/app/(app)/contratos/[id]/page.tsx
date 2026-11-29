@@ -60,7 +60,7 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
               </a>
             )}
             <Link href={`/contratos/novo?de=${contract.id}`} className="btn btn-secondary">Duplicar</Link>
-            {editable && <Link href={`/contratos/${contract.id}/editar`} className="btn btn-secondary">Editar</Link>}
+            {editable && <Link prefetch={false} href={`/contratos/${contract.id}/editar`} className="btn btn-secondary">Editar</Link>}
             {deletable && <DeleteContractButton contractId={contract.id} />}
           </div>
         </div>

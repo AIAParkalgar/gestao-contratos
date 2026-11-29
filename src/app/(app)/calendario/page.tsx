@@ -186,7 +186,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
 function EventPill({ event }: { event: CalendarEvent }) {
   const title = `${event.label} — ${event.entity}${event.detail ? ` (${event.detail})` : ""}`;
   return (
-    <Link href={`/contratos/${event.contractId}`} title={title}
+    <Link prefetch={false} href={`/contratos/${event.contractId}`} title={title}
       className={`block truncate border px-1.5 py-0.5 text-xs leading-snug ${TONE_STYLES[event.tone]}`}>
       <span className="font-medium">{event.label}</span>
       <span className="opacity-80"> · {event.entity}</span>

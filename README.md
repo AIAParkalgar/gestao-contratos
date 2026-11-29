@@ -116,6 +116,24 @@ src/app/(app)/admin/equipas/       gestão de equipas (só admin)
 src/components/ContractForm.tsx formulário com o calendário de pagamentos
 ```
 
+## Desempenho
+
+- **Região:** o servidor da app (funções da Netlify) deve estar na mesma região que a base de dados
+  (Frankfurt). Configura-se no painel da Netlify, em Functions → Region.
+- **Pacote leve:** o pacote do servidor exclui o motor Prisma da máquina de compilação
+  (`next.config.ts`), o que torna o arranque a frio mais rápido.
+- **Servidor acordado:** `netlify/functions/manter-acordado.mjs` visita a plataforma a cada 5 minutos,
+  sem tocar na base de dados, para evitar arranques a frio.
+- **Resposta imediata:** há uma barra de progresso no topo em todas as navegações e esqueletos de
+  carregamento no Início, Novo contrato e Histórico.
+- **Pré-carregamento:** está desligado nas listas de contratos; só os itens do menu são pré-carregados.
+
+**Limitações conhecidas (Next.js 15.5):**
+- Não usar `loading.tsx` em páginas que navegam por parâmetros do URL (ordenar, paginar, filtros,
+  mudar de mês) nem em páginas com server actions que atualizam a própria página. Nesses casos a
+  navegação ou a atualização ficava presa.
+- `experimental.staleTimes` foi retirado pelo mesmo motivo.
+
 ## Testes
 
 Testes de ponta a ponta num browser real: ver **[tests/README.md](tests/README.md)**. Correm automaticamente

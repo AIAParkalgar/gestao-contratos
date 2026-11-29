@@ -40,6 +40,28 @@ const listEntities = async (page) => page.$$eval('tbody tr td:first-child a', as
 
 (async () => {
   const browser = await chromium.launch();
+  // Páginas com esqueleto de carregamento: depois de abrir uma página, espera que o conteúdo
+  // substitua o esqueleto e que o JavaScript arranque (como uma pessoa, que espera ver os dados).
+  const settle = async (page) => {
+    await page.waitForSelector('[aria-busy="true"]', { state: 'detached', timeout: 30000 }).catch(() => {});
+    await page.waitForLoadState('networkidle').catch(() => {});
+    // o router do Next.js já arrancou (cliques em links passam a navegar dentro da página)
+    await page.waitForFunction(() => !!(window.next && window.next.router), null, { timeout: 10000 }).catch(() => {});
+  };
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async (...args) => {
+    const ctx = await newContext(...args);
+    const newPage = ctx.newPage.bind(ctx);
+    ctx.newPage = async () => {
+      const page = await newPage();
+      const goto = page.goto.bind(page);
+      page.goto = async (...a) => { const r = await goto(...a); await settle(page); return r; };
+      const waitForURL = page.waitForURL.bind(page);
+      page.waitForURL = async (...a) => { const r = await waitForURL(...a); await settle(page); return r; };
+      return page;
+    };
+    return ctx;
+  };
   const ids = Object.fromEntries((await prisma.contract.findMany()).map(c => [c.entity, c.id]));
 
   // Não autenticado
@@ -498,7 +520,7 @@ const listEntities = async (page) => page.$$eval('tbody tr td:first-child a', as
     await page.goto(`${BASE}/contratos?ordem=entidade`);
     const asc = await listEntities(page);
     check(JSON.stringify(asc) === '["Agência Criativa, Lda.","Logística Sul, Lda.","Marca Exemplo, S.A.","Parceiro Estratégico"]', 'ordenar por entidade');
-    await page.click('thead a:has-text("Entidade")'); await page.waitForURL('**dir=desc**');
+    await page.click('thead a:has-text("Entidade")'); await page.waitForURL('**dir=desc**', { waitUntil: 'commit' });
     check(JSON.stringify(await listEntities(page)) === JSON.stringify([...asc].reverse()), 'clicar outra vez inverte a ordem');
     const comercial = await prisma.team.findFirst({ where: { name: 'Comercial' } });
     await page.goto(`${BASE}/contratos?equipa=${comercial.id}&ordem=entidade&dir=desc`);
@@ -510,7 +532,7 @@ const listEntities = async (page) => page.$$eval('tbody tr td:first-child a', as
     })) });
     await page.goto(`${BASE}/contratos`);
     check((await listEntities(page)).length === 50 && (await page.textContent('[data-testid=list-count]')).includes('1–50 de 54'), 'lista paginada: 50 por página');
-    await page.click('a:has-text("Seguinte")'); await page.waitForURL('**pagina=2**');
+    await page.click('a:has-text("Seguinte")'); await page.waitForURL('**pagina=2**', { waitUntil: 'commit' });
     check((await listEntities(page)).length === 4 && (await page.textContent('[data-testid=list-count]')).includes('51–54 de 54'), 'segunda página');
     await prisma.contract.deleteMany({ where: { entity: { startsWith: 'Paginação ' } } });
     await ctx.close(); }

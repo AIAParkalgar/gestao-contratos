@@ -46,7 +46,7 @@ export default async function NewContractPage({ searchParams }: { searchParams: 
         <h1 className="text-xl font-semibold text-aia-dark">Novo contrato</h1>
         {source && (
           <p className="mt-1 border border-neutral-300 bg-neutral-100 px-3 py-2 text-sm text-aia-dark">
-            Cópia de <Link href={`/contratos/${source.id}`} className="font-medium underline">{source.entity}</Link>.
+            Cópia de <Link prefetch={false} href={`/contratos/${source.id}`} className="font-medium underline">{source.entity}</Link>.
             Reveja as datas, os pagamentos e os documentos antes de criar.
           </p>
         )}

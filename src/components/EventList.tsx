@@ -65,7 +65,7 @@ export default function EventList({
           <ul className="divide-y divide-neutral-100">
             {g.items.map((e) => (
               <li key={e.key}>
-                <Link href={`/contratos/${e.contractId}`} className="flex items-start gap-3 px-4 py-2.5 text-sm hover:bg-neutral-50">
+                <Link prefetch={false} href={`/contratos/${e.contractId}`} className="flex items-start gap-3 px-4 py-2.5 text-sm hover:bg-neutral-50">
                   <span className={`w-20 shrink-0 tabular-nums ${e.iso === today ? "font-semibold text-aia-red-strong" : "text-neutral-500"}`}>
                     {dayLabel(e.iso)}
                   </span>

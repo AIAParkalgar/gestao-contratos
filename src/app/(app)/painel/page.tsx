@@ -93,7 +93,7 @@ export default async function DashboardPage() {
               <ul className="divide-y divide-neutral-100">
                 {endingSoon.map((c) => (
                   <li key={c.id}>
-                    <Link href={`/contratos/${c.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-neutral-50">
+                    <Link prefetch={false} href={`/contratos/${c.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-neutral-50">
                       <span className="min-w-0">
                         <span className="font-medium text-aia-dark">{c.entity}</span>
                         <span className="block text-xs text-neutral-500">
@@ -120,7 +120,7 @@ export default async function DashboardPage() {
               <ul className="divide-y divide-neutral-100">
                 {mine.slice(0, 8).map((c) => (
                   <li key={c.id}>
-                    <Link href={`/contratos/${c.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-neutral-50">
+                    <Link prefetch={false} href={`/contratos/${c.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-neutral-50">
                       <span className="min-w-0">
                         <span className="font-medium text-aia-dark">{c.entity}</span>
                         <span className="block text-xs text-neutral-500">{c.type}</span>
