@@ -12,11 +12,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/painel", label: "Início" },
     { href: "/contratos", label: "Contratos" },
     { href: "/calendario", label: "Calendário" },
+    { href: "/relatorio", label: "Relatório" },
     { href: "/contratos/novo", label: "Novo contrato" },
     ...(user.role === "ADMIN"
       ? [
           { href: "/admin/utilizadores", label: "Utilizadores" },
           { href: "/admin/equipas", label: "Equipas" },
+          { href: "/admin/tipos", label: "Tipos" },
           { href: "/admin/historico", label: "Histórico" },
         ]
       : []),

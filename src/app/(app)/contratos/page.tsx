@@ -9,6 +9,14 @@ import { StatusBadge, VisibilityBadge } from "@/components/Badges";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
+const PAGE_SIZE = 50;
+
+const SORTS = ["entidade", "tipo", "periodo", "estado", "visibilidade", "equipa", "responsavel"] as const;
+type SortKey = (typeof SORTS)[number];
+const STATUS_ORDER = { A_TERMINAR: 0, ATIVO: 1, FUTURO: 2, TERMINADO: 3 } as const;
+const VISIBILITY_ORDER: Record<string, number> = { PUBLICO: 0, RESTRITO: 1, CONFIDENCIAL: 2 };
+const collator = new Intl.Collator("pt", { sensitivity: "base", numeric: true });
+
 const STATES = [
   { value: "ativo", label: "Ativos" },
   { value: "futuro", label: "Por iniciar" },
@@ -32,10 +40,50 @@ export default async function ContractsPage({ searchParams }: { searchParams: Se
     }),
     prisma.team.findMany({ orderBy: { name: "asc" } }),
   ]);
-  const rows = contracts
-    .map((c) => ({ c, term: currentTermEnd(c) }))
-    .sort((a, b) => a.term.end.getTime() - b.term.end.getTime());
+  // Ordenação (cabeçalhos clicáveis) e paginação, mantendo os filtros no URL.
+  const str = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
+  const sort: SortKey = (SORTS as readonly string[]).includes(str("ordem")) ? (str("ordem") as SortKey) : "periodo";
+  const dir: "asc" | "desc" = str("dir") === "desc" ? "desc" : "asc";
+  const all = contracts.map((c) => {
+    const term = currentTermEnd(c);
+    return { c, term, status: contractStatus(c.startDate, term.end, c.autoRenew) };
+  });
+  const cmp: Record<SortKey, (a: (typeof all)[number], b: (typeof all)[number]) => number> = {
+    entidade: (a, b) => collator.compare(a.c.entity, b.c.entity),
+    tipo: (a, b) => collator.compare(a.c.type, b.c.type),
+    periodo: (a, b) => a.term.end.getTime() - b.term.end.getTime(),
+    estado: (a, b) => STATUS_ORDER[a.status.key] - STATUS_ORDER[b.status.key] || a.term.end.getTime() - b.term.end.getTime(),
+    visibilidade: (a, b) => VISIBILITY_ORDER[a.c.visibility] - VISIBILITY_ORDER[b.c.visibility],
+    equipa: (a, b) => collator.compare(a.c.team?.name ?? "\uffff", b.c.team?.name ?? "\uffff"),
+    responsavel: (a, b) => collator.compare(a.c.responsible?.name ?? "\uffff", b.c.responsible?.name ?? "\uffff"),
+  };
+  all.sort((a, b) => (dir === "asc" ? 1 : -1) * cmp[sort](a, b) || collator.compare(a.c.entity, b.c.entity));
+  const pages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
+  const page = Math.min(pages, Math.max(1, Number.parseInt(str("pagina"), 10) || 1));
+  const rows = all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const filtered = hasActiveFilters(f);
+
+  /** URL da lista com os filtros atuais e as alterações indicadas. */
+  const listHref = (changes: Record<string, string | null>) => {
+    const params = new URLSearchParams();
+    for (const [k, v] of Object.entries(sp)) if (typeof v === "string" && v) params.set(k, v);
+    for (const [k, v] of Object.entries(changes)) {
+      if (v === null) params.delete(k);
+      else params.set(k, v);
+    }
+    const q = params.toString();
+    return `/contratos${q ? `?${q}` : ""}`;
+  };
+  const sortHref = (key: SortKey) =>
+    listHref({ ordem: key === "periodo" && sort !== "periodo" ? null : key, dir: sort === key && dir === "asc" ? "desc" : null, pagina: null });
+  const SortTh = ({ k, label }: { k: SortKey; label: string }) => (
+    <th className="px-3 py-2.5" aria-sort={sort === k ? (dir === "asc" ? "ascending" : "descending") : undefined}>
+      <Link href={sortHref(k)} className={`inline-flex items-center gap-1 hover:text-aia-dark ${sort === k ? "text-aia-dark" : ""}`}>
+        {label}
+        <span aria-hidden className={sort === k ? "text-aia-red" : "text-neutral-300"}>{sort === k && dir === "desc" ? "↓" : "↑"}</span>
+      </Link>
+    </th>
+  );
 
   const exportParams = new URLSearchParams();
   for (const [k, v] of Object.entries({ q: f.q, visibilidade: f.visibilidade, equipa: f.equipa, estado: f.estado })) {
@@ -79,6 +127,8 @@ export default async function ContractsPage({ searchParams }: { searchParams: Se
           <option value="">Todos os estados</option>
           {STATES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
         </select>
+        {sort !== "periodo" && <input type="hidden" name="ordem" value={sort} />}
+        {dir === "desc" && <input type="hidden" name="dir" value="desc" />}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:col-span-2 lg:col-span-4">
           <label className="flex items-center gap-2 text-sm whitespace-nowrap text-neutral-700">
             <input type="checkbox" name="resp" value="1" defaultChecked={f.resp} className="" />
@@ -94,7 +144,7 @@ export default async function ContractsPage({ searchParams }: { searchParams: Se
       </form>
 
       <div className="card overflow-hidden">
-        {rows.length === 0 ? (
+        {all.length === 0 ? (
           <p className="p-8 text-center text-sm text-neutral-500">
             {filtered ? "Nenhum contrato corresponde aos filtros." : "Ainda não existem contratos."}
           </p>
@@ -103,17 +153,17 @@ export default async function ContractsPage({ searchParams }: { searchParams: Se
             <table className="min-w-full text-sm">
               <thead className="border-b border-neutral-200 bg-neutral-50 text-left text-neutral-600">
                 <tr>
-                  <th className="px-3 py-2.5 font-medium">Entidade</th>
-                  <th className="px-3 py-2.5 font-medium">Tipo</th>
-                  <th className="px-3 py-2.5 font-medium">Período</th>
-                  <th className="px-3 py-2.5 font-medium">Estado</th>
-                  <th className="px-3 py-2.5 font-medium">Visibilidade</th>
-                  <th className="px-3 py-2.5 font-medium">Equipa</th>
-                  <th className="px-3 py-2.5 font-medium">Responsável</th>
+                  <SortTh k="entidade" label="Entidade" />
+                  <SortTh k="tipo" label="Tipo" />
+                  <SortTh k="periodo" label="Período" />
+                  <SortTh k="estado" label="Estado" />
+                  <SortTh k="visibilidade" label="Visibilidade" />
+                  <SortTh k="equipa" label="Equipa" />
+                  <SortTh k="responsavel" label="Responsável" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100">
-                {rows.map(({ c, term }) => (
+                {rows.map(({ c, term, status }) => (
                   <tr key={c.id} className="hover:bg-neutral-50">
                     <td className="px-3 py-2.5">
                       <Link href={`/contratos/${c.id}`} className="font-semibold text-aia-dark underline-offset-2 hover:text-aia-red-strong hover:underline">{c.entity}</Link>
@@ -131,7 +181,7 @@ export default async function ContractsPage({ searchParams }: { searchParams: Se
                       {formatDate(c.startDate)} – {formatDate(term.end)}
                       {c.autoRenew && <span className="block text-xs text-neutral-500">↻ renovação automática</span>}
                     </td>
-                    <td className="px-3 py-2.5"><StatusBadge status={contractStatus(c.startDate, term.end, c.autoRenew)} /></td>
+                    <td className="px-3 py-2.5"><StatusBadge status={status} /></td>
                     <td className="px-3 py-2.5"><VisibilityBadge value={c.visibility} /></td>
                     <td className="px-3 py-2.5 text-neutral-700">{c.team?.name ?? "—"}</td>
                     <td className="px-3 py-2.5 text-neutral-700">{c.responsible?.name ?? "—"}</td>
@@ -142,7 +192,20 @@ export default async function ContractsPage({ searchParams }: { searchParams: Se
           </div>
         )}
       </div>
-      <p className="text-xs text-neutral-500">{rows.length} contrato{rows.length === 1 ? "" : "s"}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-500">
+        <p data-testid="list-count">
+          {all.length === 0 ? "0 contratos" : `${(page - 1) * PAGE_SIZE + 1}–${(page - 1) * PAGE_SIZE + rows.length} de ${all.length} contrato${all.length === 1 ? "" : "s"}`}
+        </p>
+        {pages > 1 && (
+          <nav className="flex items-center gap-2" aria-label="Páginas">
+            {page > 1 ? <Link href={listHref({ pagina: page === 2 ? null : String(page - 1) })} className="btn btn-secondary px-3 py-1.5">← Anterior</Link>
+              : <span className="btn btn-secondary px-3 py-1.5 opacity-40" aria-disabled>← Anterior</span>}
+            <span className="tabular-nums">Página {page} de {pages}</span>
+            {page < pages ? <Link href={listHref({ pagina: String(page + 1) })} className="btn btn-secondary px-3 py-1.5">Seguinte →</Link>
+              : <span className="btn btn-secondary px-3 py-1.5 opacity-40" aria-disabled>Seguinte →</span>}
+          </nav>
+        )}
+      </div>
     </div>
   );
 }

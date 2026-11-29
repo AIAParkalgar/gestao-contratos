@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { canEditContract, contractAccessWhere } from "@/lib/access";
 import { contractFullInclude } from "@/lib/audit";
-import { contractToFormValues, responsibleOptions } from "@/lib/contractFormValues";
+import { contractToFormValues, contractTypeNames, responsibleOptions } from "@/lib/contractFormValues";
 import ContractForm from "@/components/ContractForm";
 
 export default async function EditContractPage({ params }: { params: Promise<{ id: string }> }) {
@@ -21,12 +21,12 @@ export default async function EditContractPage({ params }: { params: Promise<{ i
   if (contract.team && !teams.some((t) => t.id === contract.team!.id)) {
     teams.push({ id: contract.team.id, name: contract.team.name });
   }
-  const users = await responsibleOptions(contract.responsibleId);
+  const [users, types] = await Promise.all([responsibleOptions(contract.responsibleId), contractTypeNames()]);
 
   return (
     <div className="space-y-6">
       <h1 className="text-xl font-semibold text-aia-dark">Editar contrato</h1>
-      <ContractForm contractId={contract.id} teams={teams} users={users}
+      <ContractForm contractId={contract.id} teams={teams} users={users} types={types}
         cancelHref={`/contratos/${contract.id}`} initial={contractToFormValues(contract)} />
     </div>
   );

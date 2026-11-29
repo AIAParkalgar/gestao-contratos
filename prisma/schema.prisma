@@ -71,6 +71,7 @@ model Contract {
   obligations   Obligation[]
   dates         ContractDate[]
   documents     ContractDocument[]
+  notesLog      ContractNote[]
   createdAt     DateTime           @default(now())
   updatedAt     DateTime           @updatedAt
 
@@ -171,4 +172,24 @@ model LoginAttempt {
   createdAt DateTime @default(now())
 
   @@index([email, createdAt])
+}
+
+// Tipos de contrato (lista gerida pelos administradores). Contract.type guarda o nome.
+model ContractType {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+}
+
+// Notas internas de um contrato (registo de contactos e decisões).
+model ContractNote {
+  id         String   @id @default(cuid())
+  contractId String
+  contract   Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  userId     String?
+  userName   String
+  body       String
+  createdAt  DateTime @default(now())
+
+  @@index([contractId, createdAt])
 }

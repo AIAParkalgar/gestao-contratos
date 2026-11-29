@@ -1,8 +1,13 @@
 const TZ = "Europe/Lisbon";
 const DAY_MS = 86_400_000;
 
-/** Data de hoje (fuso de Lisboa) no formato AAAA-MM-DD. */
+/**
+ * Data de hoje (fuso de Lisboa) no formato AAAA-MM-DD.
+ * APP_TODAY (só para testes automáticos) fixa a data, para os resultados não mudarem com o tempo.
+ */
 export function todayISO(): string {
+  const fixed = process.env.APP_TODAY;
+  if (fixed && /^\d{4}-\d{2}-\d{2}$/.test(fixed)) return fixed;
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: TZ,
     year: "numeric",

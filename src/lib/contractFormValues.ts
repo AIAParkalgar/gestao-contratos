@@ -57,6 +57,11 @@ export function contractToFormValues(c: FullContract, keyPrefix = ""): ContractF
   };
 }
 
+/** Nomes dos tipos de contrato (lista gerida pelos administradores). */
+export async function contractTypeNames(): Promise<string[]> {
+  return (await prisma.contractType.findMany({ orderBy: { name: "asc" }, select: { name: true } })).map((t) => t.name);
+}
+
 /** Pessoas que podem ser responsáveis: utilizadores ativos (+ o atual, se estiver inativo). */
 export async function responsibleOptions(currentId?: string | null) {
   return prisma.user.findMany({

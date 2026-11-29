@@ -40,6 +40,10 @@ export async function saveContract(
     return { errors: ["Não tem permissão para editar este contrato."] };
   }
 
+  if (d.type !== existing?.type && !(await prisma.contractType.findUnique({ where: { name: d.type } }))) {
+    return { errors: ["Tipo: escolha um tipo da lista."], fieldErrors: { type: "Escolha um tipo da lista" } };
+  }
+
   if (d.teamId) {
     const team = await prisma.team.findUnique({ where: { id: d.teamId } });
     if (!team) return { errors: ["Equipa: a equipa selecionada não existe."], fieldErrors: { teamId: "A equipa selecionada não existe" } };

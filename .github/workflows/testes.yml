@@ -1,0 +1,60 @@
+# Corre a verificação de tipos, o lint e os testes de ponta a ponta em cada alteração.
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: contratos
+          POSTGRES_PASSWORD: contratos
+          POSTGRES_DB: contratos
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://contratos:contratos@localhost:5432/contratos
+      DIRECT_URL: postgresql://contratos:contratos@localhost:5432/contratos
+      # Credenciais só desta base de dados de testes (descartável)
+      ADMIN_EMAIL: admin@empresa.pt
+      ADMIN_PASSWORD: mude-esta-password
+      # Data fixa: os testes contam com os dados de demonstração vistos a 29/11/2026
+      APP_TODAY: "2026-11-29"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Tipos e lint
+        run: npx tsc --noEmit && npm run lint
+      - name: Base de dados de testes
+        run: npx prisma migrate deploy && npm run db:seed:demo
+      - run: npm run build
+      - name: Arrancar a app
+        run: |
+          npm start -- -p 3000 > app.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3000/login > /dev/null && exit 0; sleep 1; done
+          cat app.log; exit 1
+      - name: Testes de ponta a ponta
+        run: mkdir -p capturas && npm run test:e2e
+        env:
+          SCREENSHOTS_DIR: capturas
+      - name: Capturas de ecrã (em caso de falha)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas
+          path: |
+            capturas
+            app.log

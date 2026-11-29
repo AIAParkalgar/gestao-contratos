@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { contractAccessWhere } from "@/lib/access";
 import { contractFullInclude } from "@/lib/audit";
-import { contractToFormValues, responsibleOptions } from "@/lib/contractFormValues";
+import { contractToFormValues, contractTypeNames, responsibleOptions } from "@/lib/contractFormValues";
 import ContractForm, { type ContractFormValues } from "@/components/ContractForm";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -13,11 +13,12 @@ export default async function NewContractPage({ searchParams }: { searchParams: 
   const sp = await searchParams;
   const sourceId = typeof sp.de === "string" ? sp.de : null;
 
-  const [teams, users, source] = await Promise.all([
+  const [teams, users, types, source] = await Promise.all([
     user.role === "ADMIN"
       ? prisma.team.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } })
       : Promise.resolve(user.teams),
     responsibleOptions(),
+    contractTypeNames(),
     sourceId
       ? prisma.contract.findFirst({ where: { AND: [{ id: sourceId }, contractAccessWhere(user)] }, include: contractFullInclude })
       : Promise.resolve(null),
@@ -50,7 +51,7 @@ export default async function NewContractPage({ searchParams }: { searchParams: 
           </p>
         )}
       </div>
-      <ContractForm contractId={null} teams={teams} users={users} cancelHref={source ? `/contratos/${source.id}` : "/contratos"}
+      <ContractForm contractId={null} teams={teams} users={users} types={types} cancelHref={source ? `/contratos/${source.id}` : "/contratos"}
         initial={initial} duplicatedFrom={source?.id ?? null} />
     </div>
   );

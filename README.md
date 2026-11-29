@@ -14,7 +14,11 @@ Plataforma web para registar e consultar contratos, com login e controlo de aces
 - **Validação**: campos obrigatórios assinalados a vermelho com a mensagem junto do campo e um resumo no topo (as mesmas regras no browser e no servidor).
 - **Duplicar contrato**: cria um novo contrato a partir de uma cópia de outro.
 - **Histórico de alterações**: quem criou, alterou (e o quê) ou apagou cada contrato; vista geral para administradores.
-- **Exportar para Excel** (administradores): contratos, pagamentos e outras datas, com os filtros da lista.
+- **Exportar para Excel** (administradores): contratos, obrigações, pagamentos e outras datas, com os filtros da lista.
+- **Relatório financeiro**: totais a receber/pagar por mês, equipa e tipo, com gráfico e exportação para Excel (cada pessoa vê os contratos a que tem acesso).
+- **Tipos de contrato**: lista gerida pelos administradores (renomear atualiza os contratos; só se remove um tipo sem uso).
+- **Notas internas** por contrato: registo de contactos e decisões, com autor e data.
+- **Lista de contratos** ordenável por qualquer coluna e paginada (50 por página).
 - **Calendário de pagamentos**: De e Para (sempre entre a Parkalgar e a entidade contratante, indicando se é a receber ou a pagar), prazo e um montante, que pode ser:
   - um **valor** fixo em euros, ou
   - uma **percentagem** (com o campo "Percentagem de" em texto livre, ex.: "receita de bilheteira").
@@ -111,6 +115,11 @@ src/app/(app)/admin/utilizadores/  gestão de utilizadores (só admin)
 src/app/(app)/admin/equipas/       gestão de equipas (só admin)
 src/components/ContractForm.tsx formulário com o calendário de pagamentos
 ```
+
+## Testes
+
+Testes de ponta a ponta num browser real: ver **[tests/README.md](tests/README.md)**. Correm automaticamente
+no GitHub (GitHub Actions) em cada alteração.
 
 ## Migrações
 

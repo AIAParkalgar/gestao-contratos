@@ -185,6 +185,10 @@ export type ContractInput = z.infer<typeof contractSchema>;
 
 // ---------- Equipas e utilizadores ----------
 
+export const contractTypeSchema = z.object({
+  name: required().pipe(z.string().max(80, "máximo 80 caracteres")),
+});
+
 export const teamSchema = z.object({
   name: required().pipe(z.string().max(60, "máximo 60 caracteres")),
   memberIds: z.array(z.string()).max(1000),

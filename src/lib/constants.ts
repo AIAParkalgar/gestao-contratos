@@ -23,15 +23,6 @@ export type PaymentMode = (typeof PAYMENT_MODES)[number];
 
 export const DEFAULT_TEAMS = ["Comercial", "Comunicação", "Operações"];
 
-export const CONTRACT_TYPE_SUGGESTIONS = [
-  "Prestação de serviços",
-  "Fornecimento",
-  "Patrocínio",
-  "Parceria",
-  "Licenciamento",
-  "Arrendamento",
-  "Acordo de confidencialidade (NDA)",
-];
 
 /** A empresa que usa a plataforma: os pagamentos são sempre entre ela e a entidade contratante. */
 export const OUR_COMPANY = "Parkalgar";

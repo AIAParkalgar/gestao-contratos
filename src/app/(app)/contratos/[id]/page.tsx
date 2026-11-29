@@ -11,6 +11,7 @@ import { currentTermEnd, noticeDeadline } from "@/lib/terms";
 import { DirectionBadge, StatusBadge, VisibilityBadge } from "@/components/Badges";
 import DeleteContractButton from "@/components/DeleteContractButton";
 import AuditList from "@/components/AuditList";
+import ContractNotes from "@/components/ContractNotes";
 
 export default async function ContractPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -20,11 +21,10 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
     include: contractFullInclude,
   });
   if (!contract) notFound();
-  const history = await prisma.auditLog.findMany({
-    where: { contractId: contract.id },
-    orderBy: { createdAt: "desc" },
-    take: 50,
-  });
+  const [history, notes] = await Promise.all([
+    prisma.auditLog.findMany({ where: { contractId: contract.id }, orderBy: { createdAt: "desc" }, take: 50 }),
+    prisma.contractNote.findMany({ where: { contractId: contract.id }, orderBy: { createdAt: "desc" } }),
+  ]);
 
   const term = currentTermEnd(contract);
   const deadline = noticeDeadline(term.end, contract.noticeDays);
@@ -272,6 +272,14 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
           </div>
         )}
       </section>
+      <ContractNotes
+        contractId={contract.id}
+        notes={notes.map((n) => ({
+          id: n.id, userName: n.userName, body: n.body, createdAt: n.createdAt.toISOString(),
+          canDelete: n.userId === user.id || user.role === "ADMIN",
+        }))}
+      />
+
       <section className="card overflow-hidden">
         <h2 className="border-b border-neutral-200 px-5 pt-5 pb-3 text-base font-semibold text-aia-dark">Histórico de alterações</h2>
         <AuditList entries={history} />

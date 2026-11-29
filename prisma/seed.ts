@@ -7,6 +7,10 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 const TEAMS = ["Comercial", "Comunicação", "Operações"];
+const CONTRACT_TYPES = [
+  "Prestação de serviços", "Fornecimento", "Patrocínio", "Parceria",
+  "Licenciamento", "Arrendamento", "Acordo de confidencialidade (NDA)",
+];
 const d = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 
 async function upsertUser(name: string, email: string, password: string, role: string, teamNames: string[]) {
@@ -30,6 +34,12 @@ async function main() {
   if ((await prisma.team.count()) === 0) {
     for (const name of TEAMS) await prisma.team.create({ data: { name } });
     console.log(`Equipas iniciais criadas: ${TEAMS.join(", ")}.`);
+  }
+
+  // Tipos de contrato iniciais: só se a lista estiver vazia (depois são geridos pelos administradores).
+  if ((await prisma.contractType.count()) === 0) {
+    await prisma.contractType.createMany({ data: CONTRACT_TYPES.map((name) => ({ name })) });
+    console.log("Tipos de contrato iniciais criados.");
   }
 
   // O administrador inicial só é criado se ainda não existir nenhum administrador.

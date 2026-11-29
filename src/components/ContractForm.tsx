@@ -7,7 +7,6 @@ import ErrorBox from "./ErrorBox";
 import { useHydrated } from "@/lib/useHydrated";
 import { contractSchema, zodErrorDetails } from "@/lib/validation";
 import {
-  CONTRACT_TYPE_SUGGESTIONS,
   DATE_KINDS,
   DATE_KIND_LABELS,
   DUE_TYPES,
@@ -106,17 +105,48 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   return <p id={`${id}-erro`} className="mt-1 text-xs font-medium text-aia-red-strong" data-testid="field-error">{message}</p>;
 }
 
+type SectionId = "pagamentos" | "datas" | "documentos" | "acesso";
+
+/** Cabeçalho de uma secção que abre e fecha (o botão de adicionar fica sempre visível). */
+function SectionHeader({ id, title, subtitle, summary, open, onToggle, action }: {
+  id: SectionId;
+  title: string;
+  subtitle?: string;
+  summary: string;
+  open: boolean;
+  onToggle: () => void;
+  action?: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="min-w-0">
+        <h2 className="text-base font-semibold text-aia-dark">
+          <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={`sec-${id}`}
+            className="inline-flex items-center gap-2 text-left uppercase hover:text-black" data-section-toggle={id}>
+            <span aria-hidden className={`inline-block text-aia-red transition-transform ${open ? "rotate-90" : ""}`}>▸</span>
+            {title}
+          </button>
+        </h2>
+        <p className="ml-5 text-sm text-neutral-500">{open ? subtitle : summary}</p>
+      </div>
+      {action}
+    </div>
+  );
+}
+
 export default function ContractForm({
   contractId,
   initial,
   teams,
   users,
+  types,
   cancelHref,
   duplicatedFrom,
 }: {
   contractId: string | null;
   initial: ContractFormValues;
   teams: { id: string; name: string }[];
+  types: string[];
   users: { id: string; name: string }[];
   cancelHref: string;
   duplicatedFrom?: string | null;
@@ -129,6 +159,24 @@ export default function ContractForm({
   const topRef = useRef<HTMLDivElement>(null);
 
   const entityName = values.entity.trim() || "(Entidade contratante)";
+
+  // Secções colapsáveis: abertas à partida só as que já têm conteúdo (editar / duplicar).
+  const [open, setOpen] = useState<Record<SectionId, boolean>>(() => ({
+    pagamentos: initial.payments.length > 0,
+    datas: initial.dates.length > 0,
+    documentos: initial.documents.length > 0,
+    acesso: false,
+  }));
+  const toggle = (id: SectionId) => setOpen((o) => ({ ...o, [id]: !o[id] }));
+  const openSections = (...ids: SectionId[]) => setOpen((o) => ({ ...o, ...Object.fromEntries(ids.map((i) => [i, true])) }));
+  const plural = (n: number, one: string, many: string) => (n === 0 ? `Sem ${many}` : `${n} ${n === 1 ? one : many}`);
+  const teamName = teams.find((t) => t.id === values.teamId)?.name;
+  const responsibleName = users.find((u) => u.id === values.responsibleId)?.name;
+  const accessSummary = [
+    VISIBILITY_LABELS[values.visibility],
+    teamName ?? (values.visibility === "RESTRITO" ? "sem equipa" : null),
+    `Responsável: ${responsibleName ?? "—"}`,
+  ].filter(Boolean).join(" · ");
 
   // ---------- erros por campo ----------
   const fe = (path: string) => fieldErrors[path];
@@ -211,6 +259,13 @@ export default function ContractForm({
     const showErrors = (r: { errors: string[]; fieldErrors?: Record<string, string> }) => {
       setErrors(r.errors);
       setFieldErrors(r.fieldErrors ?? {});
+      const keys = Object.keys(r.fieldErrors ?? {});
+      const withErrors: SectionId[] = [];
+      if (keys.some((k) => k.startsWith("payments."))) withErrors.push("pagamentos");
+      if (keys.some((k) => k.startsWith("dates."))) withErrors.push("datas");
+      if (keys.some((k) => k.startsWith("documents."))) withErrors.push("documentos");
+      if (keys.some((k) => ["visibility", "teamId", "responsibleId"].includes(k))) withErrors.push("acesso");
+      if (withErrors.length) openSections(...withErrors);
       topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     };
 
@@ -289,11 +344,12 @@ export default function ContractForm({
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="type">Tipo *</label>
-            <input id="type" list="contract-types" {...inputProps("type", "type")} value={values.type}
-              onChange={(e) => set("type", e.target.value)} placeholder="Ex.: Prestação de serviços" />
-            <datalist id="contract-types">
-              {CONTRACT_TYPE_SUGGESTIONS.map((t) => <option key={t} value={t} />)}
-            </datalist>
+            <select id="type" {...inputProps("type", "type")} value={values.type} onChange={(e) => set("type", e.target.value)}>
+              <option value="">— Escolha o tipo —</option>
+              {[...new Set([...types, ...(values.type && !types.includes(values.type) ? [values.type] : [])])].map((t) => (
+                <option key={t} value={t}>{t}</option>
+              ))}
+            </select>
             <FieldError id="type" message={fe("type")} />
           </div>
           <div>
@@ -457,14 +513,17 @@ export default function ContractForm({
       </section>
 
       {/* ---------- Pagamentos ---------- */}
-      <section className="card p-5">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-base font-semibold text-aia-dark">Calendário de pagamentos</h2>
-          <button type="button" className="btn btn-secondary"
-            onClick={() => set("payments", [...values.payments, emptyPayment()])}>
-            + Adicionar pagamento
-          </button>
-        </div>
+      <section className="card p-5" data-section="pagamentos">
+        <SectionHeader id="pagamentos" title="Calendário de pagamentos" open={open.pagamentos} onToggle={() => toggle("pagamentos")}
+          subtitle="Quem paga, quando e quanto."
+          summary={plural(values.payments.length, "pagamento", "pagamentos")}
+          action={
+            <button type="button" className="btn btn-secondary"
+              onClick={() => { openSections("pagamentos"); set("payments", [...values.payments, emptyPayment()]); }}>
+              + Adicionar pagamento
+            </button>
+          } />
+        {open.pagamentos && <div id="sec-pagamentos" className="mt-4">
 
         {values.payments.length === 0 ? (
           <p className="border border-dashed border-neutral-300 p-6 text-center text-sm text-neutral-500">
@@ -550,20 +609,21 @@ export default function ContractForm({
             })}
           </ol>
         )}
+        </div>}
       </section>
 
       {/* ---------- Outras datas ---------- */}
-      <section className="card p-5">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-semibold text-aia-dark">Outras datas relevantes</h2>
-            <p className="text-sm text-neutral-500">Renovações, rescisões antecipadas, prazos de aviso prévio, etc.</p>
-          </div>
-          <button type="button" className="btn btn-secondary"
-            onClick={() => set("dates", [...values.dates, emptyDate()])}>
-            + Adicionar data
-          </button>
-        </div>
+      <section className="card p-5" data-section="datas">
+        <SectionHeader id="datas" title="Outras datas relevantes" open={open.datas} onToggle={() => toggle("datas")}
+          subtitle="Renovações, rescisões antecipadas, prazos de aviso prévio, etc."
+          summary={plural(values.dates.length, "data", "datas")}
+          action={
+            <button type="button" className="btn btn-secondary"
+              onClick={() => { openSections("datas"); set("dates", [...values.dates, emptyDate()]); }}>
+              + Adicionar data
+            </button>
+          } />
+        {open.datas && <div id="sec-datas" className="mt-4">
 
         {values.dates.length === 0 ? (
           <p className="border border-dashed border-neutral-300 p-6 text-center text-sm text-neutral-500">
@@ -614,20 +674,24 @@ export default function ContractForm({
             ))}
           </ol>
         )}
+        </div>}
       </section>
 
       {/* ---------- Documentos ---------- */}
-      <section className="card p-5">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-semibold text-aia-dark">Documentos</h2>
-            <p className="text-sm text-neutral-500">Links para o contrato, aditamentos, adendas… (no SharePoint: Partilhar → Copiar ligação).</p>
-          </div>
-          <button type="button" className="btn btn-secondary"
-            onClick={() => set("documents", [...values.documents, { key: newKey(), name: values.documents.length ? "" : "Contrato", url: "" }])}>
-            + Adicionar documento
-          </button>
-        </div>
+      <section className="card p-5" data-section="documentos">
+        <SectionHeader id="documentos" title="Documentos" open={open.documentos} onToggle={() => toggle("documentos")}
+          subtitle="Links para o contrato, aditamentos, adendas… (no SharePoint: Partilhar → Copiar ligação)."
+          summary={plural(values.documents.length, "documento", "documentos")}
+          action={
+            <button type="button" className="btn btn-secondary"
+              onClick={() => {
+                openSections("documentos");
+                set("documents", [...values.documents, { key: newKey(), name: values.documents.length ? "" : "Contrato", url: "" }]);
+              }}>
+              + Adicionar documento
+            </button>
+          } />
+        {open.documentos && <div id="sec-documentos" className="mt-4">
         {values.documents.length === 0 ? (
           <p className="border border-dashed border-neutral-300 p-6 text-center text-sm text-neutral-500">
             Sem documentos associados.
@@ -656,11 +720,14 @@ export default function ContractForm({
             ))}
           </ol>
         )}
+        </div>}
       </section>
 
       {/* ---------- Acesso ---------- */}
-      <section className="card p-5">
-        <h2 className="mb-4 text-base font-semibold text-aia-dark">Acesso e responsável</h2>
+      <section className="card p-5" data-section="acesso">
+        <SectionHeader id="acesso" title="Acesso e responsável" open={open.acesso} onToggle={() => toggle("acesso")}
+          subtitle="Quem pode ver o contrato e quem o gere." summary={accessSummary} />
+        {open.acesso && <div id="sec-acesso" className="mt-4">
         <fieldset>
           <legend className="label">Visibilidade *</legend>
           <div className="grid gap-3 sm:grid-cols-3">
@@ -702,6 +769,7 @@ export default function ContractForm({
           <FieldError id="responsibleId" message={fe("responsibleId")} />
           <p className="mt-1 text-xs text-neutral-500">Quem gere o contrato na {OUR_COMPANY}. Pode ver e editar o contrato.</p>
         </div>
+        </div>}
       </section>
 
       <div className="flex justify-end gap-3">
