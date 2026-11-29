@@ -52,13 +52,14 @@ model Contract {
   contactName   String? // pessoa de contacto na entidade
   contactEmail  String?
   contactPhone  String?
+  signedDate    DateTime? // data de assinatura
   startDate     DateTime
   endDate       DateTime
   autoRenew     Boolean            @default(false) // renova automaticamente no fim de cada período
   renewalMonths Int? // duração de cada renovação (meses)
   noticeDays    Int? // dias de aviso prévio para denunciar a renovação
   scope         String? // âmbito: propósito do contrato
-  obligations   String
+  notes         String? // notas / outras condições (texto livre)
   visibility    String             @default("RESTRITO")
   teamId        String? // obrigatório quando visibility = RESTRITO
   team          Team?              @relation(fields: [teamId], references: [id])
@@ -67,6 +68,7 @@ model Contract {
   responsibleId String? // responsável interno (gestor do contrato)
   responsible   User?              @relation("ContractResponsible", fields: [responsibleId], references: [id], onDelete: SetNull)
   payments      Payment[]
+  obligations   Obligation[]
   dates         ContractDate[]
   documents     ContractDocument[]
   createdAt     DateTime           @default(now())
@@ -109,17 +111,38 @@ model AuditLog {
 
 // direction: "PARKALGAR_PARA_ENTIDADE" | "ENTIDADE_PARA_PARKALGAR"
 // mode: "VALOR" | "PERCENTAGEM"
+// dueType (prazo): "DATA" | "DECORRER" | "APOS_ASSINATURA" | "APOS_TERMINO"
+//   date = data concreta (DATA) ou calculada (APOS_*); vazia em DECORRER
 model Payment {
-  id             String   @id @default(cuid())
+  id             String    @id @default(cuid())
   contractId     String
-  contract       Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  contract       Contract  @relation(fields: [contractId], references: [id], onDelete: Cascade)
   direction      String // De → Para (sempre entre a Parkalgar e a entidade contratante)
-  date           DateTime
+  dueType        String    @default("DATA")
+  offsetDays     Int? // dias após a assinatura / o término
+  date           DateTime?
   mode           String
   amountCents    Int? // quando mode = VALOR (em cêntimos de euro)
   percentage     Float? // quando mode = PERCENTAGEM
   percentageBase String? // percentagem de quê (texto livre)
-  order          Int      @default(0)
+  order          Int       @default(0)
+
+  @@index([contractId])
+  @@index([date])
+}
+
+// Obrigações do contrato, com prazo como os pagamentos.
+// party (quem cumpre): "PARKALGAR" | "ENTIDADE" | "AMBAS"
+model Obligation {
+  id          String    @id @default(cuid())
+  contractId  String
+  contract    Contract  @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  description String
+  party       String
+  dueType     String    @default("DECORRER")
+  offsetDays  Int?
+  date        DateTime? // data concreta ou calculada; vazia em DECORRER
+  order       Int       @default(0)
 
   @@index([contractId])
   @@index([date])

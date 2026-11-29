@@ -70,3 +70,22 @@ export function dateKindName(kind: string, label?: string | null): string {
 
 /** Ao apagar uma equipa: os contratos restritos dessa equipa passam a confidenciais. */
 export const TO_CONFIDENTIAL = "__CONFIDENCIAL__";
+
+/** Prazo de pagamentos e obrigações. */
+export const DUE_TYPES = ["DATA", "DECORRER", "APOS_ASSINATURA", "APOS_TERMINO"] as const;
+export type DueType = (typeof DUE_TYPES)[number];
+export const DUE_TYPE_LABELS: Record<DueType, string> = {
+  DATA: "Numa data",
+  DECORRER: "No decorrer do contrato",
+  APOS_ASSINATURA: "X dias após a assinatura",
+  APOS_TERMINO: "X dias após o término",
+};
+
+/** Quem cumpre a obrigação. */
+export const OBLIGATION_PARTIES = ["PARKALGAR", "ENTIDADE", "AMBAS"] as const;
+export type ObligationParty = (typeof OBLIGATION_PARTIES)[number];
+export function obligationPartyName(party: string, entity: string): string {
+  if (party === "PARKALGAR") return OUR_COMPANY;
+  if (party === "ENTIDADE") return entity.trim() || "(Entidade contratante)";
+  return "Ambas as partes";
+}

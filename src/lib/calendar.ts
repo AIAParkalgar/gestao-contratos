@@ -1,22 +1,23 @@
 import { prisma } from "./db";
 import { contractAccessWhere } from "./access";
 import type { CurrentUser } from "./auth";
-import { dateKindName } from "./constants";
+import { dateKindName, obligationPartyName } from "./constants";
 import { dateToISO, formatEUR, formatPercent } from "./format";
 import { noticeDeadline, termEndsBetween } from "./terms";
 
 const DAY_MS = 86_400_000;
 
-export const EVENT_CATEGORIES = ["contratos", "pagamentos", "datas"] as const;
+export const EVENT_CATEGORIES = ["contratos", "obrigacoes", "pagamentos", "datas"] as const;
 export type EventCategory = (typeof EVENT_CATEGORIES)[number];
 export const EVENT_CATEGORY_LABELS: Record<EventCategory, string> = {
   contratos: "Início, fim e renovações",
+  obrigacoes: "Obrigações",
   pagamentos: "Pagamentos",
   datas: "Outras datas e limites de denúncia",
 };
 
 /** Cor do evento: define o estilo no calendário. */
-export type EventTone = "contrato" | "receber" | "pagar" | "data";
+export type EventTone = "contrato" | "obrigacao" | "receber" | "pagar" | "data";
 
 export type CalendarEvent = {
   key: string;
@@ -42,7 +43,7 @@ export async function getCalendarEvents(
 
   const wantContracts = categories.includes("contratos");
   const wantDates = categories.includes("datas");
-  const [contracts, payments, dates] = await Promise.all([
+  const [contracts, payments, dates, obligations] = await Promise.all([
     wantContracts || wantDates
       ? prisma.contract.findMany({
           where: {
@@ -72,6 +73,12 @@ export async function getCalendarEvents(
       : [],
     categories.includes("datas")
       ? prisma.contractDate.findMany({
+          where: { date: range, contract: access },
+          include: { contract: { select: { id: true, entity: true } } },
+        })
+      : [],
+    categories.includes("obrigacoes")
+      ? prisma.obligation.findMany({
           where: { date: range, contract: access },
           include: { contract: { select: { id: true, entity: true } } },
         })
@@ -115,8 +122,17 @@ export async function getCalendarEvents(
       ? formatEUR(p.amountCents ?? 0)
       : `${formatPercent(p.percentage ?? 0)} de ${p.percentageBase ?? ""}`;
     events.push({
-      key: `p-${p.id}`, iso: dateToISO(p.date), category: "pagamentos", tone: receives ? "receber" : "pagar",
+      key: `p-${p.id}`, iso: dateToISO(p.date!), category: "pagamentos", tone: receives ? "receber" : "pagar",
       label: `${receives ? "A receber" : "A pagar"} ${amount}`, entity: p.contract.entity, contractId: p.contract.id,
+    });
+  }
+
+  for (const o of obligations) {
+    events.push({
+      key: `o-${o.id}`, iso: dateToISO(o.date!), category: "obrigacoes", tone: "obrigacao",
+      label: `Obrigação: ${o.description.length > 60 ? `${o.description.slice(0, 57)}…` : o.description}`,
+      entity: o.contract.entity, detail: `Cumpre: ${obligationPartyName(o.party, o.contract.entity)}`,
+      contractId: o.contract.id,
     });
   }
 
@@ -128,7 +144,7 @@ export async function getCalendarEvents(
     });
   }
 
-  const order: Record<EventCategory, number> = { contratos: 0, datas: 1, pagamentos: 2 };
+  const order: Record<EventCategory, number> = { contratos: 0, datas: 1, obrigacoes: 2, pagamentos: 3 };
   return events.sort(
     (a, b) => a.iso.localeCompare(b.iso) || order[a.category] - order[b.category] || a.entity.localeCompare(b.entity),
   );

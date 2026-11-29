@@ -22,7 +22,7 @@ export default function LoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form onSubmit={onSubmit} noValidate className="space-y-4">
       {error && <ErrorBox errors={[error]} />}
       <div>
         <label className="label" htmlFor="email">Email</label>

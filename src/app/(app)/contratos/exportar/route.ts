@@ -3,7 +3,11 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { contractFullInclude } from "@/lib/audit";
 import { contractListWhere, readContractFilters } from "@/lib/contractFilters";
-import { DIRECTION_LABELS, VISIBILITY_LABELS, dateKindName, paymentParties, type PaymentDirection, type Visibility } from "@/lib/constants";
+import {
+  DIRECTION_LABELS, VISIBILITY_LABELS, dateKindName, obligationPartyName, paymentParties,
+  type PaymentDirection, type Visibility,
+} from "@/lib/constants";
+import { byDueDate, dueLabel } from "@/lib/due";
 import { contractStatus, todayISO } from "@/lib/format";
 import { currentTermEnd, noticeDeadline } from "@/lib/terms";
 
@@ -48,6 +52,7 @@ export async function GET(req: Request) {
     { header: "Pessoa de contacto", key: "contact", width: 22 },
     { header: "Email", key: "email", width: 26 },
     { header: "Telefone", key: "phone", width: 16 },
+    { header: "Assinatura", key: "signed", width: 12, style: { numFmt: DATE_FMT } },
     { header: "Início", key: "start", width: 12, style: { numFmt: DATE_FMT } },
     { header: "Fim", key: "end", width: 12, style: { numFmt: DATE_FMT } },
     { header: "Renovação automática", key: "autoRenew", width: 12 },
@@ -62,14 +67,25 @@ export async function GET(req: Request) {
     { header: "Criado por", key: "creator", width: 20 },
     { header: "Âmbito", key: "scope", width: 40 },
     { header: "Obrigações", key: "obligations", width: 50 },
+    { header: "Notas", key: "notes", width: 40 },
     { header: "Total a receber (€)", key: "totalIn", width: 16, style: { numFmt: EUR_FMT } },
     { header: "Total a pagar (€)", key: "totalOut", width: 16, style: { numFmt: EUR_FMT } },
     { header: "Documentos", key: "documents", width: 50 },
   ];
 
+  const wsO = wb.addWorksheet("Obrigações");
+  wsO.columns = [
+    { header: "Entidade", key: "entity", width: 30 },
+    { header: "Obrigação", key: "description", width: 60 },
+    { header: "Quem cumpre", key: "party", width: 26 },
+    { header: "Prazo", key: "due", width: 30 },
+    { header: "Data", key: "date", width: 12, style: { numFmt: DATE_FMT } },
+  ];
+
   const wsP = wb.addWorksheet("Pagamentos");
   wsP.columns = [
     { header: "Entidade", key: "entity", width: 30 },
+    { header: "Prazo", key: "due", width: 30 },
     { header: "Data", key: "date", width: 12, style: { numFmt: DATE_FMT } },
     { header: "De", key: "from", width: 26 },
     { header: "Para", key: "to", width: 26 },
@@ -97,6 +113,7 @@ export async function GET(req: Request) {
       contact: c.contactName ?? "",
       email: c.contactEmail ?? "",
       phone: c.contactPhone ?? "",
+      signed: c.signedDate,
       start: c.startDate,
       end: c.endDate,
       autoRenew: c.autoRenew ? "Sim" : "Não",
@@ -110,15 +127,26 @@ export async function GET(req: Request) {
       responsible: c.responsible?.name ?? "",
       creator: c.creator.name,
       scope: c.scope ?? "",
-      obligations: c.obligations,
+      obligations: [...c.obligations].sort(byDueDate).map((o) => `• ${o.description} (${dueLabel(o)})`).join("\n"),
+      notes: c.notes ?? "",
       totalIn: sum("ENTIDADE_PARA_PARKALGAR"),
       totalOut: sum("PARKALGAR_PARA_ENTIDADE"),
       documents: c.documents.map((d) => `${d.name}: ${d.url}`).join("\n"),
     });
-    for (const p of c.payments) {
+    for (const o of [...c.obligations].sort(byDueDate)) {
+      wsO.addRow({
+        entity: c.entity,
+        description: o.description,
+        party: obligationPartyName(o.party, c.entity),
+        due: dueLabel(o),
+        date: o.date,
+      });
+    }
+    for (const p of [...c.payments].sort(byDueDate)) {
       const parties = paymentParties(p.direction, c.entity);
       wsP.addRow({
         entity: c.entity,
+        due: dueLabel(p),
         date: p.date,
         from: parties.from,
         to: parties.to,
@@ -133,7 +161,8 @@ export async function GET(req: Request) {
     }
   }
 
-  for (const ws of [wsC, wsP, wsD]) styleSheet(ws);
+  for (const ws of [wsC, wsO, wsP, wsD]) styleSheet(ws);
+  wsO.getColumn("description").alignment = { wrapText: true, vertical: "top" };
   wsC.getColumn("obligations").alignment = { wrapText: true, vertical: "top" };
   wsC.getColumn("documents").alignment = { wrapText: true, vertical: "top" };
 

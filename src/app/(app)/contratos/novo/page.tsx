@@ -31,11 +31,11 @@ export default async function NewContractPage({ searchParams }: { searchParams: 
   } else {
     initial = {
       type: "", entity: "", entityNif: "", contactName: "", contactEmail: "", contactPhone: "",
-      startDate: "", endDate: "", autoRenew: false, renewalMonths: "", noticeDays: "",
-      scope: "", obligations: "", visibility: "RESTRITO",
+      signedDate: "", startDate: "", endDate: "", autoRenew: false, renewalMonths: "", noticeDays: "",
+      scope: "", notes: "", visibility: "RESTRITO",
       teamId: teams.length === 1 ? teams[0].id : "",
       responsibleId: user.id,
-      documents: [], payments: [], dates: [],
+      obligations: [], documents: [], payments: [], dates: [],
     };
   }
 

@@ -35,7 +35,7 @@ export default function PasswordForm() {
   );
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form onSubmit={onSubmit} noValidate className="space-y-4">
       <ErrorBox errors={errors} />
       {ok && <p className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">Password alterada com sucesso.</p>}
       {field("current", "Password atual", "current-password")}

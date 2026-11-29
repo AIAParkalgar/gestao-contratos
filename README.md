@@ -8,11 +8,14 @@ Plataforma web para registar e consultar contratos, com login e controlo de aces
 - **Perfis**: Utilizador e Administrador.
 - **Equipas**: começam com Comercial, Comunicação e Operações e são geridas pelos administradores. Um utilizador pode pertencer a várias equipas.
 - **Painel inicial**: contratos ativos, o que termina ou renova nos próximos 60 dias, limites de denúncia, pagamentos dos próximos 30 dias e os contratos de que sou responsável.
-- **Contratos**: tipo, entidade contratante (NIF e contactos), datas, renovação automática (duração e aviso prévio, com cálculo da data limite de denúncia), âmbito (scope), obrigações, documentos (vários links, ex.: SharePoint), equipa, visibilidade e responsável interno.
+- **Contratos**: tipo, entidade contratante (NIF e contactos), data de assinatura, datas de início e fim, renovação automática (duração e aviso prévio, com cálculo da data limite de denúncia), âmbito (scope), obrigações, notas, documentos (vários links, ex.: SharePoint), equipa, visibilidade e responsável interno.
+- **Obrigações**: lista com descrição, quem cumpre (Parkalgar, entidade ou ambas) e prazo.
+- **Prazos** (obrigações e pagamentos): numa data, no decorrer do contrato, X dias após a assinatura ou X dias após o término; as datas calculadas aparecem no Calendário.
+- **Validação**: campos obrigatórios assinalados a vermelho com a mensagem junto do campo e um resumo no topo (as mesmas regras no browser e no servidor).
 - **Duplicar contrato**: cria um novo contrato a partir de uma cópia de outro.
 - **Histórico de alterações**: quem criou, alterou (e o quê) ou apagou cada contrato; vista geral para administradores.
 - **Exportar para Excel** (administradores): contratos, pagamentos e outras datas, com os filtros da lista.
-- **Calendário de pagamentos**: De e Para (sempre entre a Parkalgar e a entidade contratante, indicando se é a receber ou a pagar), Data e um montante, que pode ser:
+- **Calendário de pagamentos**: De e Para (sempre entre a Parkalgar e a entidade contratante, indicando se é a receber ou a pagar), prazo e um montante, que pode ser:
   - um **valor** fixo em euros, ou
   - uma **percentagem** (com o campo "Percentagem de" em texto livre, ex.: "receita de bilheteira").
 - **Outras datas relevantes**: renovação, rescisão antecipada, prazo de aviso prévio ou outra (com nome), cada uma com nota opcional.
@@ -25,13 +28,16 @@ Plataforma web para registar e consultar contratos, com login e controlo de aces
 
 ## Regras de acesso
 
-| Visibilidade | Quem vê | Quem edita/apaga |
-|---|---|---|
-| Público | Todos os utilizadores | Quem criou + Admin |
-| Restrito | Membros da equipa do contrato + quem criou | Quem criou + Admin |
-| Confidencial | Só quem criou | Quem criou + Admin |
+| Visibilidade | Quem vê |
+|---|---|
+| Público | Todos os utilizadores |
+| Restrito | Membros da equipa do contrato + quem criou |
+| Confidencial | Só quem criou |
 
 O responsável interno de um contrato vê-o sempre, mesmo que não pertença à equipa ou que o contrato seja confidencial.
+
+- **Editar**: quem criou, o responsável interno e os administradores.
+- **Apagar**: quem criou e os administradores.
 
 Os administradores veem e podem editar todos os contratos. As regras são aplicadas no servidor
 (`src/lib/access.ts`): um utilizador sem acesso recebe "não encontrado", mesmo que abra o URL diretamente.

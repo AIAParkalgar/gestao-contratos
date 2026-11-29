@@ -4,12 +4,13 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { canEditContract, contractAccessWhere } from "@/lib/access";
+import { canDeleteContract, canEditContract, contractAccessWhere } from "@/lib/access";
 import { contractFullInclude, contractSnapshot, diffSnapshots, logAudit } from "@/lib/audit";
 import { isoToDate } from "@/lib/format";
-import { contractSchema, formatZodErrors } from "@/lib/validation";
+import { resolveDueDate } from "@/lib/due";
+import { contractSchema, zodErrorDetails } from "@/lib/validation";
 
-export type ActionResult = { errors: string[] } | undefined;
+export type ActionResult = { errors: string[]; fieldErrors?: Record<string, string> } | undefined;
 
 function revalidateContracts() {
   revalidatePath("/contratos");
@@ -29,7 +30,7 @@ export async function saveContract(
   const user = await requireUser();
 
   const parsed = contractSchema.safeParse(input);
-  if (!parsed.success) return { errors: formatZodErrors(parsed.error) };
+  if (!parsed.success) return zodErrorDetails(parsed.error);
   const d = parsed.data;
 
   const existing = contractId
@@ -41,17 +42,35 @@ export async function saveContract(
 
   if (d.teamId) {
     const team = await prisma.team.findUnique({ where: { id: d.teamId } });
-    if (!team) return { errors: ["Equipa: a equipa selecionada não existe."] };
+    if (!team) return { errors: ["Equipa: a equipa selecionada não existe."], fieldErrors: { teamId: "A equipa selecionada não existe" } };
     const keepsCurrentTeam = existing?.teamId === d.teamId;
     if (user.role !== "ADMIN" && !user.teamIds.includes(d.teamId) && !keepsCurrentTeam) {
-      return { errors: ["Equipa: só pode associar o contrato a uma equipa a que pertence."] };
+      return {
+        errors: ["Equipa: só pode associar o contrato a uma equipa a que pertence."],
+        fieldErrors: { teamId: "Só pode escolher uma equipa a que pertence" },
+      };
     }
   }
 
   if (d.responsibleId && d.responsibleId !== existing?.responsibleId) {
     const responsible = await prisma.user.findUnique({ where: { id: d.responsibleId } });
-    if (!responsible || !responsible.active) return { errors: ["Responsável: escolha um utilizador ativo."] };
+    if (!responsible || !responsible.active) {
+      return { errors: ["Responsável: escolha um utilizador ativo."], fieldErrors: { responsibleId: "Escolha um utilizador ativo" } };
+    }
   }
+
+  const signedDate = d.signedDate ? isoToDate(d.signedDate) : null;
+  const endDate = isoToDate(d.endDate);
+  /** Prazo normalizado + data efetiva (concreta ou calculada a partir da assinatura / do término). */
+  const due = (x: { dueType: string; date: string; offsetDays: string | number }) => {
+    const offsetDays = x.dueType === "APOS_ASSINATURA" || x.dueType === "APOS_TERMINO" ? Number(x.offsetDays) : null;
+    const fixed = x.dueType === "DATA" ? isoToDate(x.date) : null;
+    return {
+      dueType: x.dueType,
+      offsetDays,
+      date: resolveDueDate({ dueType: x.dueType, date: fixed, offsetDays }, { signedDate, endDate }),
+    };
+  };
 
   const data = {
     type: d.type,
@@ -60,13 +79,14 @@ export async function saveContract(
     contactName: d.contactName,
     contactEmail: d.contactEmail,
     contactPhone: d.contactPhone,
+    signedDate,
     startDate: isoToDate(d.startDate),
-    endDate: isoToDate(d.endDate),
+    endDate,
     autoRenew: d.autoRenew,
     renewalMonths: d.autoRenew ? d.renewalMonths : null,
     noticeDays: d.noticeDays,
     scope: d.scope,
-    obligations: d.obligations,
+    notes: d.notes,
     visibility: d.visibility,
     teamId: d.teamId,
     responsibleId: d.responsibleId,
@@ -74,7 +94,7 @@ export async function saveContract(
   const payments = d.payments.map((p, order) => ({
     order,
     direction: p.direction,
-    date: isoToDate(p.date),
+    ...due(p),
     mode: p.mode,
     amountCents: p.mode === "VALOR" ? Math.round(p.amount * 100) : null,
     percentage: p.mode === "PERCENTAGEM" ? p.percentage : null,
@@ -87,13 +107,20 @@ export async function saveContract(
     date: isoToDate(x.date),
     note: x.note || null,
   }));
+  const obligations = d.obligations.map((o, order) => ({ order, description: o.description, party: o.party, ...due(o) }));
   const documents = d.documents.map((x, order) => ({ order, name: x.name, url: x.url }));
-  const nested = { payments: { create: payments }, dates: { create: dates }, documents: { create: documents } };
+  const nested = {
+    payments: { create: payments },
+    obligations: { create: obligations },
+    dates: { create: dates },
+    documents: { create: documents },
+  };
 
   let id: string;
   if (contractId && existing) {
     await prisma.$transaction([
       prisma.payment.deleteMany({ where: { contractId } }),
+      prisma.obligation.deleteMany({ where: { contractId } }),
       prisma.contractDate.deleteMany({ where: { contractId } }),
       prisma.contractDocument.deleteMany({ where: { contractId } }),
       prisma.contract.update({ where: { id: contractId }, data: { ...data, ...nested } }),
@@ -123,7 +150,7 @@ export async function saveContract(
 export async function deleteContract(contractId: string): Promise<ActionResult> {
   const user = await requireUser();
   const contract = await prisma.contract.findUnique({ where: { id: contractId }, include: contractFullInclude });
-  if (!contract || !canEditContract(user, contract)) {
+  if (!contract || !canDeleteContract(user, contract)) {
     return { errors: ["Não tem permissão para apagar este contrato."] };
   }
   const snapshot = contractSnapshot(contract);

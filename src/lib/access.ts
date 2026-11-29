@@ -21,7 +21,15 @@ export function contractAccessWhere(user: CurrentUser): Prisma.ContractWhereInpu
   };
 }
 
-/** Editar e apagar: apenas quem criou e admins. */
-export function canEditContract(user: CurrentUser, contract: { creatorId: string }): boolean {
+/** Editar: quem criou, o responsável interno e os admins. */
+export function canEditContract(
+  user: CurrentUser,
+  contract: { creatorId: string; responsibleId: string | null },
+): boolean {
+  return user.role === "ADMIN" || contract.creatorId === user.id || contract.responsibleId === user.id;
+}
+
+/** Apagar: apenas quem criou e os admins. */
+export function canDeleteContract(user: CurrentUser, contract: { creatorId: string }): boolean {
   return user.role === "ADMIN" || contract.creatorId === user.id;
 }

@@ -48,7 +48,7 @@ export default function UserForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="card max-w-2xl space-y-5 p-5">
+    <form onSubmit={onSubmit} noValidate className="card max-w-2xl space-y-5 p-5">
       <ErrorBox errors={errors} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>

@@ -35,10 +35,12 @@ export function contractListWhere(user: CurrentUser, f: ContractFilterValues): P
   const today = isoToDate(todayISO());
   const and: Prisma.ContractWhereInput[] = [contractAccessWhere(user)];
   if (f.q) {
+    const text = { contains: f.q, mode: "insensitive" as const };
     and.push({
-      OR: ["entity", "type", "scope", "obligations", "entityNif", "contactName"].map((field) => ({
-        [field]: { contains: f.q, mode: "insensitive" },
-      })),
+      OR: [
+        ...["entity", "type", "scope", "notes", "entityNif", "contactName"].map((field) => ({ [field]: text })),
+        { obligations: { some: { description: text } } },
+      ],
     });
   }
   if ((VISIBILITIES as readonly string[]).includes(f.visibilidade)) and.push({ visibility: f.visibilidade });

@@ -2,8 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { canEditContract, contractAccessWhere } from "@/lib/access";
-import { VISIBILITY_HELP, dateKindName, paymentParties, type Visibility } from "@/lib/constants";
+import { canDeleteContract, canEditContract, contractAccessWhere } from "@/lib/access";
+import { VISIBILITY_HELP, dateKindName, obligationPartyName, paymentParties, type Visibility } from "@/lib/constants";
+import { byDueDate, dueLabel } from "@/lib/due";
 import { contractStatus, formatDate, formatEUR, formatPercent } from "@/lib/format";
 import { contractFullInclude } from "@/lib/audit";
 import { currentTermEnd, noticeDeadline } from "@/lib/terms";
@@ -30,6 +31,9 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
   const hasContacts = contract.entityNif || contract.contactName || contract.contactEmail || contract.contactPhone;
 
   const editable = canEditContract(user, contract);
+  const deletable = canDeleteContract(user, contract);
+  const payments = [...contract.payments].sort(byDueDate);
+  const obligations = [...contract.obligations].sort(byDueDate);
   const fixed = (dir: string) =>
     contract.payments.filter((p) => p.direction === dir).reduce((s, p) => s + (p.amountCents ?? 0), 0);
   const totalIn = fixed("ENTIDADE_PARA_PARKALGAR");
@@ -56,18 +60,15 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
               </a>
             )}
             <Link href={`/contratos/novo?de=${contract.id}`} className="btn btn-secondary">Duplicar</Link>
-            {editable && (
-              <>
-                <Link href={`/contratos/${contract.id}/editar`} className="btn btn-secondary">Editar</Link>
-                <DeleteContractButton contractId={contract.id} />
-              </>
-            )}
+            {editable && <Link href={`/contratos/${contract.id}/editar`} className="btn btn-secondary">Editar</Link>}
+            {deletable && <DeleteContractButton contractId={contract.id} />}
           </div>
         </div>
       </div>
 
       <section className="card p-5">
         <dl className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+          {contract.signedDate && <Field label="Data de assinatura">{formatDate(contract.signedDate)}</Field>}
           <Field label="Data de início">{formatDate(contract.startDate)}</Field>
           <Field label="Data de fim">{formatDate(contract.endDate)}</Field>
           <Field label="Renovação automática">
@@ -126,9 +127,38 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
         )}
       </section>
 
-      <section className="card p-5">
-        <h2 className="mb-2 text-base font-semibold text-slate-900">Obrigações</h2>
-        <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700">{contract.obligations}</p>
+      <section className="card overflow-hidden">
+        <h2 className="px-5 pt-5 pb-3 text-base font-semibold text-slate-900">Obrigações</h2>
+        {obligations.length === 0 ? (
+          <p className="px-5 pb-5 text-sm text-slate-500">Sem obrigações registadas.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="min-w-full text-sm">
+              <thead className="border-y border-slate-200 bg-slate-50 text-left text-slate-600">
+                <tr>
+                  <th className="px-5 py-2 font-medium">Obrigação</th>
+                  <th className="px-5 py-2 font-medium">Quem cumpre</th>
+                  <th className="px-5 py-2 font-medium">Prazo</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {obligations.map((o) => (
+                  <tr key={o.id} data-testid="obligation">
+                    <td className="px-5 py-2 whitespace-pre-wrap text-slate-800">{o.description}</td>
+                    <td className="px-5 py-2 whitespace-nowrap">{obligationPartyName(o.party, contract.entity)}</td>
+                    <td className="px-5 py-2">{dueLabel(o)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {contract.notes && (
+          <div className="border-t border-slate-200 px-5 py-4">
+            <h3 className="mb-1 text-sm font-semibold text-slate-700">Notas / outras condições</h3>
+            <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700">{contract.notes}</p>
+          </div>
+        )}
       </section>
 
       <section className="card overflow-hidden">
@@ -159,7 +189,7 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
             <table className="min-w-full text-sm">
               <thead className="border-y border-slate-200 bg-slate-50 text-left text-slate-600">
                 <tr>
-                  <th className="px-5 py-2 font-medium">Data</th>
+                  <th className="px-5 py-2 font-medium">Prazo</th>
                   <th className="px-5 py-2 font-medium">De</th>
                   <th className="px-5 py-2 font-medium">Para</th>
                   <th className="px-5 py-2 font-medium">Sentido</th>
@@ -167,11 +197,11 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {contract.payments.map((p) => {
+                {payments.map((p) => {
                   const parties = paymentParties(p.direction, contract.entity);
                   return (
                     <tr key={p.id}>
-                      <td className="px-5 py-2 whitespace-nowrap">{formatDate(p.date)}</td>
+                      <td className="px-5 py-2">{dueLabel(p)}</td>
                       <td className="px-5 py-2">{parties.from}</td>
                       <td className="px-5 py-2">{parties.to}</td>
                       <td className="px-5 py-2"><DirectionBadge direction={p.direction} /></td>

@@ -1,7 +1,8 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "./db";
 import type { CurrentUser } from "./auth";
-import { VISIBILITY_LABELS, dateKindName, paymentParties, type Visibility } from "./constants";
+import { VISIBILITY_LABELS, dateKindName, obligationPartyName, paymentParties, type Visibility } from "./constants";
+import { byDueDate, dueLabel } from "./due";
 import { formatDate, formatEUR, formatPercent } from "./format";
 
 /** Tudo o que é preciso para descrever um contrato (página, histórico e exportação). */
@@ -9,7 +10,8 @@ export const contractFullInclude = {
   team: { select: { id: true, name: true } },
   creator: { select: { name: true } },
   responsible: { select: { id: true, name: true } },
-  payments: { orderBy: [{ date: "asc" }, { order: "asc" }] },
+  payments: { orderBy: [{ order: "asc" }] },
+  obligations: { orderBy: [{ order: "asc" }] },
   dates: { orderBy: [{ date: "asc" }, { order: "asc" }] },
   documents: { orderBy: { order: "asc" } },
 } satisfies Prisma.ContractInclude;
@@ -38,11 +40,18 @@ export function contractSnapshot(c: FullContract): Record<string, { label: strin
     contactName: { label: "Pessoa de contacto", value: c.contactName ?? "" },
     contactEmail: { label: "Email de contacto", value: c.contactEmail ?? "" },
     contactPhone: { label: "Telefone de contacto", value: c.contactPhone ?? "" },
+    signedDate: { label: "Data de assinatura", value: c.signedDate ? formatDate(c.signedDate) : "" },
     startDate: { label: "Data de início", value: formatDate(c.startDate) },
     endDate: { label: "Data de fim", value: formatDate(c.endDate) },
     renewal: { label: "Renovação automática", value: renewal },
     scope: { label: "Âmbito", value: c.scope ?? "" },
-    obligations: { label: "Obrigações", value: c.obligations },
+    obligations: {
+      label: "Obrigações",
+      value: c.obligations
+        .map((o) => `${o.description} · ${obligationPartyName(o.party, c.entity)} · ${dueLabel(o)}`)
+        .join("\n"),
+    },
+    notes: { label: "Notas", value: c.notes ?? "" },
     visibility: { label: "Visibilidade", value: VISIBILITY_LABELS[c.visibility as Visibility] ?? c.visibility },
     team: { label: "Equipa", value: c.team?.name ?? "" },
     responsible: { label: "Responsável", value: c.responsible?.name ?? "" },
@@ -52,13 +61,14 @@ export function contractSnapshot(c: FullContract): Record<string, { label: strin
     },
     payments: {
       label: "Calendário de pagamentos",
-      value: c.payments
+      value: [...c.payments]
+        .sort(byDueDate)
         .map((p) => {
           const { from, to } = paymentParties(p.direction, c.entity);
           const amount = p.mode === "VALOR"
             ? formatEUR(p.amountCents ?? 0)
             : `${formatPercent(p.percentage ?? 0)} de ${p.percentageBase ?? ""}`;
-          return `${formatDate(p.date)} · ${from} → ${to} · ${amount}`;
+          return `${dueLabel(p)} · ${from} → ${to} · ${amount}`;
         })
         .join("\n"),
     },

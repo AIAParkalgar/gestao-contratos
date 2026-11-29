@@ -42,7 +42,7 @@ export default function TeamForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="card max-w-2xl space-y-5 p-5">
+    <form onSubmit={onSubmit} noValidate className="card max-w-2xl space-y-5 p-5">
       <ErrorBox errors={errors} />
       <div className="max-w-sm">
         <label className="label" htmlFor="name">Nome da equipa *</label>

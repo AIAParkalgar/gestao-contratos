@@ -65,14 +65,18 @@ async function main() {
     data: {
       type: "Patrocínio", entity: "Marca Exemplo, S.A.",
       scope: "Patrocínio principal do evento, com direitos de naming na bancada central.", visibility: "PUBLICO", teamId: await team("Comercial"),
-      startDate: d("2026-01-01"), endDate: d("2027-12-31"), creatorId: ana.id, responsibleId: ana.id,
+      signedDate: d("2025-12-15"), startDate: d("2026-01-01"), endDate: d("2027-12-31"), creatorId: ana.id, responsibleId: ana.id,
       autoRenew: true, renewalMonths: 12, noticeDays: 60,
       entityNif: "500000000", contactName: "Rita Marques", contactEmail: "rita.marques@marca-exemplo.pt", contactPhone: "+351 210 000 000",
       documents: { create: [
         { order: 0, name: "Contrato", url: "https://exemplo.sharepoint.com/sites/contratos/marca-exemplo.pdf" },
         { order: 1, name: "Aditamento n.º 1", url: "https://exemplo.sharepoint.com/sites/contratos/marca-exemplo-aditamento-1.pdf" },
       ] },
-      obligations: "Patrocinador: pagamento das tranches acordadas.\nEmpresa: exposição de marca nos suportes do evento e 20 convites VIP.",
+      obligations: { create: [
+        { order: 0, description: "Exposição da marca nos suportes do evento", party: "PARKALGAR", dueType: "DECORRER" },
+        { order: 1, description: "Entrega de 20 convites VIP", party: "PARKALGAR", dueType: "APOS_ASSINATURA", offsetDays: 30, date: d("2026-01-14") },
+        { order: 2, description: "Envio do relatório final de visibilidade", party: "PARKALGAR", dueType: "APOS_TERMINO", offsetDays: 30, date: d("2028-01-30") },
+      ] },
       payments: { create: [
         { order: 0, direction: "ENTIDADE_PARA_PARKALGAR", date: d("2026-03-01"), mode: "VALOR", amountCents: 5_000_000 },
         { order: 1, direction: "ENTIDADE_PARA_PARKALGAR", date: d("2027-03-01"), mode: "VALOR", amountCents: 5_000_000 },
@@ -86,7 +90,11 @@ async function main() {
     data: {
       type: "Prestação de serviços", entity: "Agência Criativa, Lda.", visibility: "RESTRITO", teamId: await team("Comunicação"),
       startDate: d("2026-06-01"), endDate: d("2026-12-15"), creatorId: bruno.id, responsibleId: bruno.id, noticeDays: 30,
-      obligations: "Agência: campanha digital e gestão de redes sociais.\nEmpresa: aprovação de conteúdos em 48h.",
+      obligations: { create: [
+        { order: 0, description: "Campanha digital e gestão de redes sociais", party: "ENTIDADE", dueType: "DECORRER" },
+        { order: 1, description: "Aprovação de conteúdos em 48h", party: "PARKALGAR", dueType: "DECORRER" },
+        { order: 2, description: "Relatório de resultados da campanha", party: "ENTIDADE", dueType: "APOS_TERMINO", offsetDays: 15, date: d("2026-12-30") },
+      ] },
       payments: { create: [
         { order: 0, direction: "PARKALGAR_PARA_ENTIDADE", date: d("2026-06-15"), mode: "VALOR", amountCents: 1_200_000 },
         { order: 1, direction: "PARKALGAR_PARA_ENTIDADE", date: d("2026-12-15"), mode: "PERCENTAGEM", percentage: 5, percentageBase: "receita de bilheteira online gerada pela campanha" },
@@ -97,7 +105,9 @@ async function main() {
     data: {
       type: "Fornecimento", entity: "Logística Sul, Lda.", visibility: "RESTRITO", teamId: await team("Operações"),
       startDate: d("2027-01-01"), endDate: d("2027-06-30"), creatorId: carla.id, responsibleId: carla.id,
-      obligations: "Fornecimento de geradores e estruturas temporárias.",
+      obligations: { create: [
+        { order: 0, description: "Fornecimento de geradores e estruturas temporárias", party: "ENTIDADE", dueType: "DATA", date: d("2027-01-05") },
+      ] },
       payments: { create: [
         { order: 0, direction: "PARKALGAR_PARA_ENTIDADE", date: d("2027-01-10"), mode: "VALOR", amountCents: 800_000 },
       ] },
@@ -107,7 +117,9 @@ async function main() {
     data: {
       type: "Acordo de confidencialidade (NDA)", entity: "Parceiro Estratégico", visibility: "CONFIDENCIAL", teamId: null,
       startDate: d("2025-01-01"), endDate: d("2025-12-31"), creatorId: ana.id, responsibleId: ana.id,
-      obligations: "Confidencialidade mútua sobre as negociações em curso.",
+      obligations: { create: [
+        { order: 0, description: "Confidencialidade mútua sobre as negociações em curso", party: "AMBAS", dueType: "DECORRER" },
+      ] },
     },
   });
   console.log("Dados de demonstração criados. Utilizadores: ana@, bruno@, carla@empresa.pt / demo12345");

@@ -4,18 +4,21 @@ import { isoToDate } from "@/lib/format";
 
 export const TONE_STYLES: Record<EventTone, string> = {
   contrato: "border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100",
+  obrigacao: "border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100",
   receber: "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100",
   pagar: "border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100",
   data: "border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100",
 };
 export const TONE_DOT: Record<EventTone, string> = {
   contrato: "bg-indigo-500",
+  obrigacao: "bg-sky-500",
   receber: "bg-emerald-500",
   pagar: "bg-rose-500",
   data: "bg-amber-500",
 };
 export const LEGEND: { tone: EventTone; label: string }[] = [
   { tone: "contrato", label: "Início, fim ou renovação" },
+  { tone: "obrigacao", label: "Obrigação" },
   { tone: "receber", label: "Pagamento a receber" },
   { tone: "pagar", label: "Pagamento a pagar" },
   { tone: "data", label: "Outra data ou limite de denúncia" },
