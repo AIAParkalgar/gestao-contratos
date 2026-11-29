@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- script Node (CommonJS) corrido diretamente com node */
 /**
  * Testes de ponta a ponta (browser real, via Playwright) da Gestão de Contratos.
  *
