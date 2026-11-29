@@ -120,8 +120,8 @@ src/components/ContractForm.tsx formulário com o calendário de pagamentos
 
 - **Região:** o servidor da app (funções da Netlify) deve estar na mesma região que a base de dados
   (Frankfurt). Configura-se no painel da Netlify, em Functions → Region.
-- **Pacote leve:** o pacote do servidor exclui o motor Prisma da máquina de compilação
-  (`next.config.ts`), o que torna o arranque a frio mais rápido.
+- **Pacote leve:** o script `build:netlify` apaga o motor Prisma da máquina de compilação antes
+  do `next build`, o que torna o arranque a frio mais rápido.
 - **Servidor acordado:** `netlify/functions/manter-acordado.mjs` visita a plataforma a cada 5 minutos,
   sem tocar na base de dados, para evitar arranques a frio.
 - **Resposta imediata:** há uma barra de progresso no topo em todas as navegações e esqueletos de

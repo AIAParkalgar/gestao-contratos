@@ -12,7 +12,7 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:seed:demo": "tsx prisma/seed.ts --demo",
     "setup": "prisma migrate deploy && tsx prisma/seed.ts",
-    "build:netlify": "prisma migrate deploy && tsx prisma/seed.ts && next build",
+    "build:netlify": "prisma migrate deploy && tsx prisma/seed.ts && rm -f node_modules/.prisma/client/libquery_engine-debian-*.so.node && next build",
     "test:e2e": "node tests/e2e.js"
   },
   "dependencies": {
