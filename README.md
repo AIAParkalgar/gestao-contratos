@@ -134,6 +134,16 @@ src/components/ContractForm.tsx formulário com o calendário de pagamentos
   navegação ou a atualização ficava presa.
 - `experimental.staleTimes` foi retirado pelo mesmo motivo.
 
+## Disponibilidade
+
+- **Base de dados sempre ativa:** no plano gratuito, a Supabase põe a base de dados em pausa após
+  7 dias sem atividade. A tarefa agendada `manter-base-dados` (Netlify) chama `/api/saude` uma vez
+  por dia, que faz uma consulta mínima à base de dados. Se a base de dados ficar mesmo assim em
+  pausa, reative-a no painel da Supabase (Restore project). O plano Pro da Supabase nunca pausa e
+  inclui cópias de segurança diárias.
+- **Página de erro:** quando o servidor ou a base de dados falham, aparece uma página com a marca
+  AIA ("Plataforma temporariamente indisponível") e um botão para tentar novamente.
+
 ## Testes
 
 Testes de ponta a ponta num browser real: ver **[tests/README.md](tests/README.md)**. Correm automaticamente

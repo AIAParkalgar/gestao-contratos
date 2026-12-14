@@ -1,5 +1,6 @@
 // Tarefa agendada da Netlify: visita a página de login a cada 5 minutos para o servidor
-// não adormecer (evita os "arranques a frio" de ~2,5 s). Não toca na base de dados.
+// não adormecer (evita os "arranques a frio" de ~2,5 s). Não toca na base de dados
+// (isso é feito uma vez por dia por manter-base-dados.mjs).
 // As tarefas agendadas só correm na publicação de produção.
 const manterAcordado = async () => {
   const base = process.env.URL || "https://gestao-contratos-aia.netlify.app";
